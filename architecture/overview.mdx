@@ -1,0 +1,153 @@
+---
+title: Architecture overview
+description: High-level overview of FizzBuzz Enterprise Edition's enterprise-grade architecture
+---
+
+FizzBuzz Enterprise Edition is built on a robust, scalable, and maintainable architecture that leverages industry-standard design patterns and the Spring Framework for dependency injection.
+
+## Core architectural principles
+
+The application follows these key architectural principles:
+
+- **Separation of concerns**: Each component has a single, well-defined responsibility
+- **Dependency inversion**: High-level modules depend on abstractions, not concrete implementations
+- **Interface-based design**: All major components are defined by interfaces
+- **Factory pattern**: Object creation is delegated to specialized factory classes
+- **Strategy pattern**: Algorithms are encapsulated in interchangeable strategy objects
+
+## System layers
+
+<Accordion title="Presentation layer">
+  The entry point to the application is the `Main` class, which bootstraps the Spring application context and initiates the FizzBuzz execution.
+  
+  ```java src/main/java/.../impl/Main.java
+  public static void main(final String[] args) {
+      final ApplicationContext context = new ClassPathXmlApplicationContext(Constants.SPRING_XML);
+      final FizzBuzz myFizzBuzz = (FizzBuzz) context.getBean(Constants.STANDARD_FIZZ_BUZZ);
+      final FizzBuzzUpperLimitParameter fizzBuzzUpperLimit = new DefaultFizzBuzzUpperLimitParameter();
+      myFizzBuzz.fizzBuzz(fizzBuzzUpperLimit.obtainUpperLimitValue());
+      
+      ((ConfigurableApplicationContext) context).close();
+  }
+  ```
+</Accordion>
+
+<Accordion title="Service layer">
+  The service layer contains the core business logic:
+  
+  - `StandardFizzBuzz`: Main service that orchestrates the FizzBuzz algorithm
+  - `EnterpriseGradeFizzBuzzSolutionStrategy`: Strategy implementation for executing the solution
+  - `SingleStepPayload`: Payload executed for each iteration of the loop
+</Accordion>
+
+<Accordion title="Strategy layer">
+  The strategy layer implements the core FizzBuzz rules:
+  
+  - `FizzStrategy`: Determines if a number is divisible by 3
+  - `BuzzStrategy`: Determines if a number is divisible by 5
+  - `NoFizzNoBuzzStrategy`: Determines if a number is not divisible by 3 or 5
+  
+  Each strategy implements the `IsEvenlyDivisibleStrategy` interface.
+</Accordion>
+
+<Accordion title="Factory layer">
+  The factory layer is responsible for creating instances of strategies, printers, and other components:
+  
+  - `EnterpriseGradeFizzBuzzSolutionStrategyFactory`
+  - `FizzStrategyFactory`
+  - `BuzzStrategyFactory`
+  - `NoFizzNoBuzzStrategyFactory`
+  - And many more specialized factories
+</Accordion>
+
+<Accordion title="Infrastructure layer">
+  The infrastructure layer provides cross-cutting concerns:
+  
+  - Spring dependency injection configuration
+  - Loop execution framework (`LoopRunner`, `LoopContext`)
+  - Output strategies and printers
+  - Type converters and comparators
+</Accordion>
+
+## Component interaction flow
+
+```mermaid
+sequenceDiagram
+    participant Main
+    participant StandardFizzBuzz
+    participant Factory as FizzBuzzSolutionStrategyFactory
+    participant Strategy as EnterpriseGradeFizzBuzzSolutionStrategy
+    participant LoopRunner
+    participant Payload as SingleStepPayload
+    
+    Main->>StandardFizzBuzz: fizzBuzz(upperLimit)
+    StandardFizzBuzz->>Factory: createFizzBuzzSolutionStrategy()
+    Factory-->>StandardFizzBuzz: strategy
+    StandardFizzBuzz->>Strategy: runSolution(upperLimit)
+    Strategy->>LoopRunner: runLoop()
+    loop For each iteration
+        LoopRunner->>Payload: runLoopPayload(stateRetrieval)
+        Payload->>Payload: Generate output
+    end
+```
+
+<Note>
+  The architecture is designed to be highly extensible. New strategies, printers, or output formats can be added without modifying existing code.
+</Note>
+
+## Key design decisions
+
+### Interface-driven design
+
+All major components are accessed through interfaces rather than concrete implementations. This allows for:
+
+- Easy testing with mock implementations
+- Runtime switching of implementations
+- Clear contracts between components
+
+### Factory-based object creation
+
+Factories are used extensively to decouple object creation from usage:
+
+```java
+public class StandardFizzBuzz implements FizzBuzz {
+    private final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory;
+    
+    @Autowired
+    public StandardFizzBuzz(final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory) {
+        this._fizzBuzzSolutionStrategyFactory = _fizzBuzzSolutionStrategyFactory;
+    }
+    
+    public void fizzBuzz(final int nFizzBuzzUpperLimit) {
+        final FizzBuzzSolutionStrategy mySolutionStrategy =
+                this._fizzBuzzSolutionStrategyFactory.createFizzBuzzSolutionStrategy();
+        mySolutionStrategy.runSolution(nFizzBuzzUpperLimit);
+    }
+}
+```
+
+### Visitor pattern for output generation
+
+The Visitor pattern is used to separate output generation logic from the data structures being processed. The `FizzBuzzOutputGenerationContextVisitor` visits each context and generates appropriate output.
+
+### Adapter pattern for compatibility
+
+Adapters are used to bridge incompatible interfaces:
+
+- `LoopContextStateRetrievalToSingleStepOutputGenerationAdapter`: Adapts loop context to output generation
+- `FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter`: Adds exception safety to output strategies
+
+<Warning>
+  While the architecture is robust and enterprise-grade, it may be considered over-engineered for simple FizzBuzz implementations. This is intentional for educational and satirical purposes.
+</Warning>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Design patterns" icon="shapes" href="/architecture/design-patterns">
+    Learn about the design patterns used throughout the codebase
+  </Card>
+  <Card title="Dependency injection" icon="plug" href="/architecture/dependency-injection">
+    Understand how Spring manages dependencies
+  </Card>
+</CardGroup>

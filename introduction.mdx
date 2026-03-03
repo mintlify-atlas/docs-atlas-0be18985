@@ -1,0 +1,96 @@
+---
+title: Welcome to FizzBuzz Enterprise Edition
+description: Enterprise-grade FizzBuzz implementation built with software architecture design principles for maximum customizability and extensibility
+---
+
+<Note>
+FizzBuzz Enterprise Edition demonstrates how the classic FizzBuzz game can be built with enterprise software quality standards, featuring dependency injection, strategy patterns, and comprehensive abstraction layers.
+</Note>
+
+## What is FizzBuzz Enterprise Edition?
+
+FizzBuzz Enterprise Edition is an example implementation of the popular FizzBuzz game, built to enterprise software standards. This project showcases how relevant software architecture design principles create particularly customizable and extensible solutions to real problems.
+
+### The FizzBuzz problem
+
+For numbers 1 through 100:
+- If the number is divisible by 3, print "Fizz"
+- If the number is divisible by 5, print "Buzz"
+- If the number is divisible by 3 and 5 (15), print "FizzBuzz"
+- Otherwise, print the number
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Spring framework integration" icon="leaf">
+    Utilizes Spring dependency injection for enterprise-grade component management and configuration
+  </Card>
+  
+  <Card title="Strategy pattern implementation" icon="chess">
+    Implements multiple strategy patterns for output generation, solution execution, and divisibility checking
+  </Card>
+  
+  <Card title="Factory pattern architecture" icon="industry">
+    Comprehensive factory pattern usage for creating printers, string returners, and strategy implementations
+  </Card>
+  
+  <Card title="Visitor pattern support" icon="user-check">
+    Visitor pattern for output generation context management and traversal
+  </Card>
+</CardGroup>
+
+## Architecture highlights
+
+The implementation features:
+
+- **Separation of concerns**: Clear separation between business logic, output generation, and loop execution
+- **Interface-driven design**: Comprehensive interface definitions in the `interfaces` package
+- **Dependency injection**: Spring-based configuration for loose coupling
+- **Type safety**: Strongly typed parameters and return values throughout
+- **Extensibility**: Easy to add new output strategies or modify existing behavior
+
+## Get started
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get FizzBuzz running in minutes with Maven or Gradle
+  </Card>
+  
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed installation and build instructions for both build systems
+  </Card>
+</CardGroup>
+
+## Example output
+
+When you run FizzBuzz Enterprise Edition, you'll see:
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+...
+```
+
+## Technology stack
+
+- **Java 1.7+**: Core language implementation
+- **Spring Framework 3.2.13**: Dependency injection and application context
+- **Maven/Gradle**: Build system options
+- **JUnit 4.8.2**: Testing framework
+
+<Note>
+While this project is intended as satire of over-engineered enterprise software, it follows real software architecture patterns and serves as a learning resource for understanding enterprise Java design.
+</Note>

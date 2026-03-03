@@ -1,0 +1,403 @@
+---
+title: Dependency injection
+description: Understanding Spring Framework dependency injection in FizzBuzz Enterprise Edition
+---
+
+FizzBuzz Enterprise Edition leverages the Spring Framework for comprehensive dependency injection, ensuring loose coupling and high testability throughout the application.
+
+## Spring configuration
+
+The application uses XML-based Spring configuration for declaring beans and managing dependencies.
+
+### Configuration file
+
+```xml resources/assets/configuration/spring/dependencyinjection/configuration/spring.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:context="http://www.springframework.org/schema/context"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+    http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+    http://www.springframework.org/schema/context
+    http://www.springframework.org/schema/context/spring-context-3.0.xsd">
+    
+    <context:component-scan base-package="com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl"/>
+    <context:component-scan base-package="com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.interfaces"/>
+    
+</beans>
+```
+
+### Component scanning
+
+The configuration enables component scanning for two base packages:
+
+- `com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl` - Implementation classes
+- `com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.interfaces` - Interface definitions
+
+Spring automatically detects and registers classes annotated with `@Service`, `@Component`, `@Repository`, or `@Controller`.
+
+<Note>
+  Component scanning eliminates the need to manually declare each bean in XML, reducing configuration overhead.
+</Note>
+
+## Annotation-based injection
+
+The application uses `@Autowired` for constructor injection, following best practices for immutable dependencies.
+
+### Constructor injection example
+
+<Tabs>
+  <Tab title="Service class">
+    ```java src/main/java/.../impl/StandardFizzBuzz.java
+    @Service
+    public class StandardFizzBuzz implements FizzBuzz {
+    
+        private final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory;
+    
+        @Autowired
+        public StandardFizzBuzz(final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory) {
+            super();
+            this._fizzBuzzSolutionStrategyFactory = _fizzBuzzSolutionStrategyFactory;
+        }
+    
+        public void fizzBuzz(final int nFizzBuzzUpperLimit) {
+            final FizzBuzzSolutionStrategy mySolutionStrategy =
+                    this._fizzBuzzSolutionStrategyFactory.createFizzBuzzSolutionStrategy();
+            mySolutionStrategy.runSolution(nFizzBuzzUpperLimit);
+        }
+    }
+    ```
+    
+    The `StandardFizzBuzz` class depends on a `FizzBuzzSolutionStrategyFactory`, which is injected through the constructor.
+  </Tab>
+  
+  <Tab title="Strategy class">
+    ```java src/main/java/.../impl/strategies/EnterpriseGradeFizzBuzzSolutionStrategy.java
+    @Service
+    public class EnterpriseGradeFizzBuzzSolutionStrategy implements FizzBuzzSolutionStrategy {
+    
+        private final LoopPayloadExecution _loopPayloadExecution;
+    
+        @Autowired
+        public EnterpriseGradeFizzBuzzSolutionStrategy(final LoopPayloadExecution _loopPayloadExecution) {
+            super();
+            this._loopPayloadExecution = _loopPayloadExecution;
+        }
+    
+        @Override
+        public void runSolution(final int nFizzBuzzUpperLimit) {
+            final LoopContext loopContext = new LoopContext(nFizzBuzzUpperLimit);
+            final LoopRunner loopRunner = new LoopRunner(loopContext, loopContext, this._loopPayloadExecution);
+            loopRunner.runLoop();
+        }
+    }
+    ```
+    
+    The strategy depends on a `LoopPayloadExecution`, injected via constructor.
+  </Tab>
+  
+  <Tab title="Factory class">
+    ```java src/main/java/.../impl/factories/EnterpriseGradeFizzBuzzSolutionStrategyFactory.java
+    @Service
+    public class EnterpriseGradeFizzBuzzSolutionStrategyFactory implements FizzBuzzSolutionStrategyFactory {
+    
+        private final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy;
+    
+        @Autowired
+        public EnterpriseGradeFizzBuzzSolutionStrategyFactory(final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy) {
+            super();
+            this._fizzBuzzSolutionStrategy = _fizzBuzzSolutionStrategy;
+        }
+    
+        @Override
+        public FizzBuzzSolutionStrategy createFizzBuzzSolutionStrategy() {
+            return this._fizzBuzzSolutionStrategy;
+        }
+    }
+    ```
+    
+    The factory itself receives the strategy through dependency injection.
+  </Tab>
+</Tabs>
+
+### Why constructor injection?
+
+Constructor injection is preferred over field or setter injection because:
+
+- **Immutability**: Dependencies can be marked `final`, ensuring they cannot be changed after object creation
+- **Testability**: Makes it obvious what dependencies a class needs for testing
+- **Completeness**: The object is fully initialized upon construction
+- **Null safety**: Prevents `null` dependencies since the constructor enforces them
+
+<Warning>
+  Never use field injection (`@Autowired` on fields directly) in production code. It makes testing difficult and hides dependencies.
+</Warning>
+
+## Bean lifecycle
+
+### Application context initialization
+
+The application context is initialized in the `Main` class:
+
+```java src/main/java/.../impl/Main.java
+public static void main(final String[] args) {
+    final ApplicationContext context = new ClassPathXmlApplicationContext(Constants.SPRING_XML);
+    final FizzBuzz myFizzBuzz = (FizzBuzz) context.getBean(Constants.STANDARD_FIZZ_BUZZ);
+    final FizzBuzzUpperLimitParameter fizzBuzzUpperLimit = new DefaultFizzBuzzUpperLimitParameter();
+    myFizzBuzz.fizzBuzz(fizzBuzzUpperLimit.obtainUpperLimitValue());
+    
+    ((ConfigurableApplicationContext) context).close();
+}
+```
+
+### Lifecycle stages
+
+1. **Loading**: Spring reads the `spring.xml` configuration file
+2. **Scanning**: Component scanning discovers all `@Service` annotated classes
+3. **Instantiation**: Spring creates bean instances
+4. **Dependency resolution**: Spring resolves and injects dependencies
+5. **Initialization**: Beans are initialized and ready for use
+6. **Usage**: Application retrieves and uses beans
+7. **Destruction**: Application context is closed, beans are destroyed
+
+```mermaid
+sequenceDiagram
+    participant Main
+    participant Spring
+    participant Beans
+    
+    Main->>Spring: Load spring.xml
+    Spring->>Spring: Component scan
+    Spring->>Beans: Create instances
+    Spring->>Beans: Inject dependencies
+    Spring->>Beans: Initialize
+    Spring-->>Main: Context ready
+    Main->>Beans: Use beans
+    Main->>Spring: Close context
+    Spring->>Beans: Destroy
+```
+
+## Bean scopes
+
+All beans in FizzBuzz Enterprise Edition use the default **singleton** scope.
+
+### Singleton scope
+
+With singleton scope:
+
+- Only one instance of each bean exists per Spring container
+- The same instance is returned every time the bean is requested
+- Beans are created eagerly during context initialization (by default)
+
+```java
+@Service  // Singleton scope by default
+public class FizzStrategy implements IsEvenlyDivisibleStrategy {
+    // ...
+}
+```
+
+### Why singleton?
+
+Singleton scope is appropriate for FizzBuzz Enterprise Edition because:
+
+- Strategy classes are stateless
+- Factory classes don't maintain state
+- Shared instances reduce memory overhead
+- Thread-safety is not a concern (no mutable state)
+
+<Note>
+  If you need to add stateful beans in the future, consider using `prototype` scope with the `@Scope("prototype")` annotation.
+</Note>
+
+## Dependency graph
+
+The following diagram shows the key dependency relationships:
+
+```mermaid
+graph LR
+    Main[Main] --> StandardFizzBuzz
+    StandardFizzBuzz --> FizzBuzzSolutionStrategyFactory
+    FizzBuzzSolutionStrategyFactory --> EnterpriseGradeFizzBuzzSolutionStrategy
+    EnterpriseGradeFizzBuzzSolutionStrategy --> LoopPayloadExecution
+    LoopPayloadExecution --> OutputGenerationStrategy
+    OutputGenerationStrategy --> Visitors[Visitors]
+    OutputGenerationStrategy --> Strategies[FizzStrategy, BuzzStrategy, etc.]
+    Strategies --> Printers[DataPrinters]
+```
+
+## Advanced patterns
+
+### Application context holder
+
+The `ApplicationContextHolder` provides static access to the Spring application context:
+
+```java src/main/java/.../impl/ApplicationContextHolder.java
+@Service
+public class ApplicationContextHolder implements ApplicationContextAware {
+
+    private static ApplicationContext applicationContext;
+
+    @Override
+    public void setApplicationContext(final ApplicationContext applicationContext) throws BeansException {
+        ApplicationContextReferenceUpdaterHolder.INSTANCE.updateApplicationContextReference(applicationContext);
+    }
+
+    public static ApplicationContext getApplicationContext() {
+        return ApplicationContextHolder.applicationContext;
+    }
+}
+```
+
+This allows beans to be retrieved programmatically when constructor injection is not feasible.
+
+### Manual context creation
+
+Some components create their own Spring contexts:
+
+```java src/main/java/.../impl/loop/LoopContext.java
+public LoopContext(final int nLoopControlParameterFinalValue) {
+    super();
+    final ApplicationContext context = new ClassPathXmlApplicationContext(Constants.SPRING_XML);
+    final LoopComponentFactory myLoopComponentFactory = context.getBean(Constants.LOOP_COMPONENT_FACTORY,
+            LoopComponentFactory.class);
+    this.myLoopInitializer = myLoopComponentFactory.createLoopInitializer();
+    this.myLoopFinalizer = myLoopComponentFactory.createLoopFinalizer(nLoopControlParameterFinalValue);
+    this.myLoopCondition = myLoopComponentFactory.createLoopCondition();
+    this.myLoopStep = myLoopComponentFactory.createLoopStep();
+    ((ConfigurableApplicationContext) context).close();
+}
+```
+
+<Warning>
+  Creating multiple Spring contexts can be expensive. In production applications, prefer reusing the main application context.
+</Warning>
+
+## Testing with dependency injection
+
+Dependency injection makes testing straightforward:
+
+### Unit testing strategies
+
+```java
+// Example unit test
+public class StandardFizzBuzzTest {
+    
+    @Test
+    public void testFizzBuzz() {
+        // Create mock factory
+        FizzBuzzSolutionStrategyFactory mockFactory = mock(FizzBuzzSolutionStrategyFactory.class);
+        FizzBuzzSolutionStrategy mockStrategy = mock(FizzBuzzSolutionStrategy.class);
+        
+        when(mockFactory.createFizzBuzzSolutionStrategy()).thenReturn(mockStrategy);
+        
+        // Inject mock via constructor
+        StandardFizzBuzz fizzBuzz = new StandardFizzBuzz(mockFactory);
+        
+        // Test
+        fizzBuzz.fizzBuzz(100);
+        
+        // Verify
+        verify(mockFactory).createFizzBuzzSolutionStrategy();
+        verify(mockStrategy).runSolution(100);
+    }
+}
+```
+
+### Integration testing
+
+For integration tests, use Spring's test framework:
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(locations = {"classpath:spring.xml"})
+public class FizzBuzzIntegrationTest {
+    
+    @Autowired
+    private FizzBuzz fizzBuzz;
+    
+    @Test
+    public void testIntegration() {
+        // Test with real Spring-managed beans
+        fizzBuzz.fizzBuzz(100);
+    }
+}
+```
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Use constructor injection">
+    Always prefer constructor injection over field or setter injection. It makes dependencies explicit and supports immutability.
+  </Accordion>
+  
+  <Accordion title="Mark dependencies as final">
+    When using constructor injection, mark dependency fields as `final` to ensure they cannot be changed after construction.
+  </Accordion>
+  
+  <Accordion title="Program to interfaces">
+    Inject interface types rather than concrete implementations. This allows Spring to swap implementations without changing client code.
+  </Accordion>
+  
+  <Accordion title="Avoid circular dependencies">
+    Design your dependency graph to avoid circular dependencies. If you encounter them, reconsider your design.
+  </Accordion>
+  
+  <Accordion title="Keep beans stateless">
+    When using singleton scope, ensure beans are stateless or thread-safe. State should be passed through method parameters.
+  </Accordion>
+  
+  <Accordion title="Close contexts properly">
+    Always close `ConfigurableApplicationContext` instances to release resources and invoke destruction callbacks.
+  </Accordion>
+</AccordionGroup>
+
+## Common pitfalls
+
+<Warning>
+  **Circular dependencies**: If class A depends on B and B depends on A, Spring will fail to initialize the context. Refactor to eliminate circular dependencies.
+</Warning>
+
+<Warning>
+  **Field injection**: While convenient, field injection makes testing harder and hides dependencies. Use constructor injection instead.
+</Warning>
+
+<Warning>
+  **Multiple contexts**: Creating multiple Spring contexts is expensive. Reuse the main application context when possible.
+</Warning>
+
+## Configuration reference
+
+### Key constants
+
+```java
+public class Constants {
+    public static final String SPRING_XML = "spring.xml";
+    public static final String STANDARD_FIZZ_BUZZ = "standardFizzBuzz";
+    public static final String LOOP_COMPONENT_FACTORY = "loopComponentFactory";
+    // ... other constants
+}
+```
+
+### Required dependencies
+
+Ensure the following Spring dependencies are in your `pom.xml`:
+
+```xml
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context</artifactId>
+    <version>3.0.x</version>
+</dependency>
+```
+
+## Related documentation
+
+<CardGroup cols={2}>
+  <Card title="Architecture overview" icon="sitemap" href="/architecture/overview">
+    Learn about the overall system architecture
+  </Card>
+  
+  <Card title="Design patterns" icon="shapes" href="/architecture/design-patterns">
+    Explore the design patterns used in the codebase
+  </Card>
+</CardGroup>

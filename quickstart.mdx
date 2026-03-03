@@ -1,80 +1,210 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get FizzBuzz Enterprise Edition running in minutes
 ---
 
-## Get started in three steps
+<Note>
+This quickstart will have you running FizzBuzz Enterprise Edition in under 5 minutes. Choose either Maven or Gradle based on your preference.
+</Note>
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, ensure you have:
+- Java Development Kit (JDK) 1.7 or higher
+- Maven 2.3+ or Gradle (if using Gradle build)
+- Git (to clone the repository)
+
+## Run with Maven
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the FizzBuzz Enterprise Edition repository:
+    
+    ```bash
+    git clone https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition.git
+    cd FizzBuzzEnterpriseEdition
+    ```
+  </Step>
+  
+  <Step title="Build the project">
+    Build the project using Maven:
+    
+    ```bash
+    mvn clean package
+    ```
+    
+    This compiles the source code, runs tests, and packages the application into a JAR file.
+  </Step>
+  
+  <Step title="Run FizzBuzz">
+    Execute the built JAR file:
+    
+    ```bash
+    java -jar target/FizzBuzzEnterpriseEdition-1.0-SNAPSHOT.jar
+    ```
+    
+    You should see the FizzBuzz output from 1 to 100.
+  </Step>
+</Steps>
+
+## Run with Gradle
+
+<Steps>
+  <Step title="Clone the repository">
+    Clone the FizzBuzz Enterprise Edition repository:
+    
+    ```bash
+    git clone https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition.git
+    cd FizzBuzzEnterpriseEdition
+    ```
+  </Step>
+  
+  <Step title="Run with Gradle">
+    Execute directly with Gradle:
+    
+    ```bash
+    gradle run
+    ```
+    
+    Gradle will download dependencies, compile, and run the application automatically.
+  </Step>
+</Steps>
+
+## Expected output
+
+When successfully executed, you'll see:
+
+```
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+16
+17
+Fizz
+19
+Buzz
+...
+98
+Fizz
+Buzz
+```
+
+## Understanding the code flow
+
+Here's what happens when you run the application:
+
+<Steps>
+  <Step title="Application context initialization">
+    The `Main.java` class initializes the Spring application context from `spring.xml`:
+    
+    ```java
+    final ApplicationContext context = new ClassPathXmlApplicationContext(Constants.SPRING_XML);
+    ```
+  </Step>
+  
+  <Step title="Retrieve FizzBuzz bean">
+    The `StandardFizzBuzz` bean is retrieved from the Spring container:
+    
+    ```java
+    final FizzBuzz myFizzBuzz = (FizzBuzz) context.getBean(Constants.STANDARD_FIZZ_BUZZ);
+    ```
+  </Step>
+  
+  <Step title="Set upper limit">
+    The default upper limit parameter is created (value: 100):
+    
+    ```java
+    final FizzBuzzUpperLimitParameter fizzBuzzUpperLimit = new DefaultFizzBuzzUpperLimitParameter();
+    ```
+    
+    From `Constants.java:17`:
+    ```java
+    public static final int DEFAULT_FIZZ_BUZZ_UPPER_LIMIT_PARAMETER_VALUE = 100;
+    ```
+  </Step>
+  
+  <Step title="Execute FizzBuzz">
+    The FizzBuzz algorithm runs from 1 to the upper limit:
+    
+    ```java
+    myFizzBuzz.fizzBuzz(fizzBuzzUpperLimit.obtainUpperLimitValue());
+    ```
+  </Step>
+</Steps>
+
+## Customizing the upper limit
+
+To run FizzBuzz with a different upper limit, you can modify `DefaultFizzBuzzUpperLimitParameter.java`:
+
+```java
+public DefaultFizzBuzzUpperLimitParameter() {
+    super();
+    this.fizzBuzzUpperLimitParameterValue = 200; // Changed from 100 to 200
+}
+```
+
+<Note>
+For production deployments or advanced configuration options, see the [Installation guide](/installation) for detailed build and configuration instructions.
+</Note>
+
+## Troubleshooting
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+  <Accordion title="Java version errors">
+    Ensure you're using Java 1.7 or higher:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+    ```bash
+    java -version
+    ```
+    
+    The output should show version 1.7 or higher.
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+  
+  <Accordion title="Spring XML not found">
+    The Spring configuration file must be in the classpath. Verify the file exists at:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+    ```
+    resources/assets/configuration/spring/dependencyinjection/configuration/spring.xml
+    ```
+  </Accordion>
+  
+  <Accordion title="Dependency resolution failures">
+    If Maven or Gradle fails to download dependencies, check your internet connection and try:
+    
+    **Maven:**
+    ```bash
+    mvn clean install -U
+    ```
+    
+    **Gradle:**
+    ```bash
+    gradle clean build --refresh-dependencies
+    ```
   </Accordion>
 </AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+Now that you have FizzBuzz running:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Deep dive into architecture" icon="diagram-project">
+    Explore the strategy patterns, factories, and visitor implementations
+  </Card>
+  
+  <Card title="Run tests" icon="flask">
+    Execute the test suite with `mvn test` or `gradle test`
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

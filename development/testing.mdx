@@ -1,0 +1,134 @@
+---
+title: Testing
+description: Testing approach and running tests in FizzBuzz Enterprise Edition
+---
+
+FizzBuzz Enterprise Edition uses JUnit 4 for comprehensive unit testing with Spring Framework integration.
+
+## Test structure
+
+The test suite is located in `src/test/java/` and includes:
+
+- **FizzBuzzTest.java** - Main test suite for FizzBuzz functionality
+- **TestConstants.java** - Test constants and expected output values
+
+### Test framework
+
+Tests utilize:
+- **JUnit 4.8.2** - Test execution framework
+- **Spring Test Context** - Dependency injection testing
+- **JaCoCo** - Code coverage analysis (Maven only)
+
+## Running tests
+
+<CodeGroup>
+```bash Maven
+# Run all tests
+mvn test
+
+# Run tests with coverage report
+mvn clean test jacoco:report
+
+# Skip tests during build
+mvn package -DskipTests
+```
+
+```bash Gradle
+# Run all tests
+gradle test
+
+# Run tests with detailed output
+gradle test --info
+
+# Skip tests during build
+gradle build -x test
+```
+</CodeGroup>
+
+## Test implementation
+
+The test suite verifies FizzBuzz output for numbers 1 through 16, ensuring:
+
+<Steps>
+  <Step title="Spring context initialization">
+    Tests load the Spring application context from `spring.xml` to obtain the `standardFizzBuzz` bean.
+    
+    ```java
+    ApplicationContext context = new ClassPathXmlApplicationContext("spring.xml");
+    FizzBuzz fb = (FizzBuzz) context.getBean("standardFizzBuzz");
+    ```
+  </Step>
+
+  <Step title="Output verification">
+    Each test captures standard output and compares it against expected values:
+    
+    - Numbers divisible by 3 output "Fizz"
+    - Numbers divisible by 5 output "Buzz"
+    - Numbers divisible by both output "FizzBuzz"
+    - Other numbers output their numeric value
+  </Step>
+
+  <Step title="Platform compatibility">
+    Tests handle platform-specific line separators to ensure cross-platform compatibility.
+    
+    ```java
+    String result = expected.replaceAll("\\n", System.getProperty("line.separator"));
+    ```
+  </Step>
+</Steps>
+
+## Coverage reports
+
+<Note>
+Code coverage is configured for Maven builds using JaCoCo.
+</Note>
+
+After running `mvn test`, coverage reports are available at:
+
+```
+target/site/jacoco/index.html
+```
+
+The JaCoCo plugin generates:
+- Line coverage metrics
+- Branch coverage analysis
+- Method and class coverage statistics
+
+## Continuous integration
+
+The project includes Travis CI configuration (`.travis.yml`) that:
+
+- Tests against Oracle JDK 7 and OpenJDK 7
+- Uploads coverage reports to Codecov
+- Runs on every commit and pull request
+
+### Travis CI setup
+
+```yaml
+language: java
+before_install: sudo pip install codecov
+after_success: codecov
+
+jdk:
+  - oraclejdk7
+  - openjdk7
+```
+
+## Test constants
+
+The `TestConstants` class provides:
+- Input values (INT_1 through INT_16)
+- Expected output strings for each test case
+- Spring bean and configuration names
+
+This enterprise-grade approach ensures comprehensive test coverage and maintainability.
+
+## Writing new tests
+
+When adding new test cases:
+
+1. Add test constants to `TestConstants.java`
+2. Create test methods in `FizzBuzzTest.java` using the `@Test` annotation
+3. Use the `doFizzBuzz()` helper method to verify output
+4. Ensure Spring context is properly initialized in `@Before` setup
+5. Clean up resources in `@After` teardown

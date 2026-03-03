@@ -1,0 +1,142 @@
+---
+title: Building the project
+description: Build FizzBuzz Enterprise Edition using Maven or Gradle
+---
+
+FizzBuzz Enterprise Edition supports both Maven and Gradle build systems. Choose the one that best fits your development workflow.
+
+## Prerequisites
+
+<Note>
+FizzBuzz Enterprise Edition requires Java 7 or higher.
+</Note>
+
+Ensure you have the following installed:
+- Java Development Kit (JDK) 7 or higher
+- Maven 3.x or Gradle 2.x+
+
+## Building with Maven
+
+<Steps>
+  <Step title="Clean and compile">
+    Remove previous build artifacts and compile the source code:
+    
+    ```bash
+    mvn clean compile
+    ```
+  </Step>
+
+  <Step title="Run tests">
+    Execute the test suite with code coverage:
+    
+    ```bash
+    mvn test
+    ```
+    
+    This will generate JaCoCo coverage reports in `target/site/jacoco/`.
+  </Step>
+
+  <Step title="Package the application">
+    Create the executable JAR file:
+    
+    ```bash
+    mvn package
+    ```
+    
+    The JAR will be created at `target/FizzBuzzEnterpriseEdition-1.0-SNAPSHOT.jar`.
+  </Step>
+</Steps>
+
+### Maven configuration
+
+The project uses the following key Maven plugins:
+
+- **maven-compiler-plugin** - Compiles Java source files targeting Java 7
+- **maven-jar-plugin** - Packages the application with the correct main class
+- **jacoco-maven-plugin** - Generates code coverage reports
+
+Main class is configured as:
+```
+com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl.Main
+```
+
+## Building with Gradle
+
+<Steps>
+  <Step title="Clean and build">
+    Remove previous build artifacts and compile the project:
+    
+    ```bash
+    gradle clean build
+    ```
+  </Step>
+
+  <Step title="Run the application">
+    Execute the main class directly:
+    
+    ```bash
+    gradle run
+    ```
+  </Step>
+
+  <Step title="Create distribution">
+    Generate distribution archives:
+    
+    ```bash
+    gradle distZip
+    ```
+  </Step>
+</Steps>
+
+### Gradle configuration
+
+The `build.gradle` configures:
+- **Application plugin** - Enables running the application directly
+- **JCenter repository** - For dependency resolution
+- **Custom source sets** - Includes Spring configuration resources
+
+## Quick reference
+
+<CodeGroup>
+```bash Maven
+# Full build with tests
+mvn clean package
+
+# Skip tests
+mvn clean package -DskipTests
+
+# Generate coverage report
+mvn test jacoco:report
+```
+
+```bash Gradle
+# Full build with tests
+gradle clean build
+
+# Run application
+gradle run
+
+# Skip tests
+gradle build -x test
+```
+</CodeGroup>
+
+## Dependencies
+
+Both build systems manage the following dependencies:
+
+- **Spring Framework 3.2.13.RELEASE**
+  - spring-aop
+  - spring-beans
+  - spring-context
+  - spring-core
+  - spring-expression
+- **JUnit 4.8.2** (test scope)
+
+## Build output
+
+Successful builds produce:
+- Compiled classes in `target/classes/` (Maven) or `build/classes/` (Gradle)
+- Executable JAR with all dependencies configured
+- Test results and coverage reports
+- Spring configuration resources properly bundled

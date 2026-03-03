@@ -1,0 +1,335 @@
+---
+title: Design patterns
+description: Comprehensive guide to design patterns implemented in FizzBuzz Enterprise Edition
+---
+
+FizzBuzz Enterprise Edition employs numerous Gang of Four and enterprise design patterns to ensure maintainability, extensibility, and testability.
+
+## Strategy pattern
+
+The Strategy pattern is used extensively to encapsulate different algorithms that can be selected at runtime.
+
+### Implementation
+
+Each FizzBuzz rule is implemented as a separate strategy:
+
+<Tabs>
+  <Tab title="FizzStrategy">
+    ```java src/main/java/.../impl/strategies/FizzStrategy.java
+    @Service
+    public class FizzStrategy implements IsEvenlyDivisibleStrategy {
+        
+        public boolean isEvenlyDivisible(final int theInteger) {
+            if (NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                    FizzStrategyConstants.FIZZ_INTEGER_CONSTANT_VALUE)) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+    ```
+    
+    Checks if a number is divisible by 3.
+  </Tab>
+  
+  <Tab title="BuzzStrategy">
+    ```java src/main/java/.../impl/strategies/BuzzStrategy.java
+    @Service
+    public class BuzzStrategy implements IsEvenlyDivisibleStrategy {
+        
+        public boolean isEvenlyDivisible(final int theInteger) {
+            if (NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                    BuzzStrategyConstants.BUZZ_INTEGER_CONSTANT_VALUE)) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+    ```
+    
+    Checks if a number is divisible by 5.
+  </Tab>
+  
+  <Tab title="NoFizzNoBuzzStrategy">
+    ```java src/main/java/.../impl/strategies/NoFizzNoBuzzStrategy.java
+    @Service
+    public class NoFizzNoBuzzStrategy implements IsEvenlyDivisibleStrategy {
+        
+        public boolean isEvenlyDivisible(final int theInteger) {
+            if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                    NoFizzNoBuzzStrategyConstants.NO_FIZZ_INTEGER_CONSTANT_VALUE)) {
+                if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                        NoFizzNoBuzzStrategyConstants.NO_BUZZ_INTEGER_CONSTANT_VALUE)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } else if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                    NoFizzNoBuzzStrategyConstants.NO_BUZZ_INTEGER_CONSTANT_VALUE)) {
+                if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(theInteger,
+                        NoFizzNoBuzzStrategyConstants.NO_FIZZ_INTEGER_CONSTANT_VALUE)) {
+                    return true;
+                } else {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+    }
+    ```
+    
+    Checks if a number is NOT divisible by 3 or 5.
+  </Tab>
+</Tabs>
+
+### Benefits
+
+- Each strategy is independently testable
+- New strategies can be added without modifying existing code
+- Strategies can be swapped at runtime
+- Follows the Open/Closed Principle
+
+<Note>
+  All strategies implement the `IsEvenlyDivisibleStrategy` interface, ensuring a consistent contract.
+</Note>
+
+## Factory pattern
+
+The Factory pattern is used to encapsulate object creation logic and decouple object creation from usage.
+
+### Factory implementation
+
+```java src/main/java/.../impl/factories/EnterpriseGradeFizzBuzzSolutionStrategyFactory.java
+@Service
+public class EnterpriseGradeFizzBuzzSolutionStrategyFactory implements FizzBuzzSolutionStrategyFactory {
+
+    private final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy;
+
+    @Autowired
+    public EnterpriseGradeFizzBuzzSolutionStrategyFactory(final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy) {
+        super();
+        this._fizzBuzzSolutionStrategy = _fizzBuzzSolutionStrategy;
+    }
+
+    @Override
+    public FizzBuzzSolutionStrategy createFizzBuzzSolutionStrategy() {
+        return this._fizzBuzzSolutionStrategy;
+    }
+}
+```
+
+### Factory types in the codebase
+
+The application includes numerous specialized factories:
+
+<AccordionGroup>
+  <Accordion title="Strategy factories">
+    - `FizzStrategyFactory`: Creates `FizzStrategy` instances
+    - `BuzzStrategyFactory`: Creates `BuzzStrategy` instances
+    - `NoFizzNoBuzzStrategyFactory`: Creates `NoFizzNoBuzzStrategy` instances
+    - `EnterpriseGradeFizzBuzzSolutionStrategyFactory`: Creates the main solution strategy
+  </Accordion>
+  
+  <Accordion title="Printer factories">
+    - `FizzStringPrinterFactory`: Creates printers for "Fizz" output
+    - `BuzzStringPrinterFactory`: Creates printers for "Buzz" output
+    - `IntegerIntegerPrinterFactory`: Creates printers for integer output
+    - `NewLineStringPrinterFactory`: Creates printers for newlines
+  </Accordion>
+  
+  <Accordion title="Component factories">
+    - `LoopComponentFactory`: Creates loop-related components
+    - `FizzBuzzOutputGenerationContextVisitorFactory`: Creates visitor instances
+    - `SystemOutFizzBuzzOutputStrategyFactory`: Creates output strategies
+  </Accordion>
+</AccordionGroup>
+
+### Benefits
+
+- Centralizes object creation logic
+- Makes it easy to change implementations
+- Simplifies testing by allowing injection of mock factories
+- Integrates seamlessly with dependency injection
+
+## Visitor pattern
+
+The Visitor pattern separates operations from the objects on which they operate, allowing new operations to be added without modifying the object structure.
+
+### Visitor interface
+
+```java src/main/java/.../interfaces/visitors/OutputGenerationContextVisitor.java
+public interface OutputGenerationContextVisitor {
+    public void visit(OutputGenerationContext context, int nGenerationParameter);
+}
+```
+
+### Concrete visitor
+
+```java src/main/java/.../impl/visitors/FizzBuzzOutputGenerationContextVisitor.java
+@Service
+public class FizzBuzzOutputGenerationContextVisitor implements OutputGenerationContextVisitor {
+
+    @Override
+    public void visit(final OutputGenerationContext context, final int nGenerationParameter) {
+        final IsEvenlyDivisibleStrategy strategy = context.getStrategy();
+        if (strategy.isEvenlyDivisible(nGenerationParameter)) {
+            final DataPrinter printer = context.getPrinter();
+            printer.printValue(new Integer(nGenerationParameter));
+        }
+    }
+}
+```
+
+### Use case
+
+The visitor visits each output generation context and applies the appropriate strategy and printer combination based on the current number being processed.
+
+### Benefits
+
+- Adds new operations without changing existing classes
+- Groups related operations in a single class
+- Makes it easy to add new types of visitors
+
+<Warning>
+  The Visitor pattern can make the code harder to understand for developers unfamiliar with the pattern. Ensure team members are properly trained.
+</Warning>
+
+## Adapter pattern
+
+The Adapter pattern bridges incompatible interfaces, allowing classes to work together that couldn't otherwise.
+
+### Exception safety adapter
+
+```java src/main/java/.../impl/strategies/adapters/FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter.java
+public final class FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter 
+        implements FizzBuzzExceptionSafeOutputStrategy {
+
+    private final FizzBuzzOutputStrategy _fizzBuzzOutputStrategy;
+
+    public FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter(
+            final FizzBuzzOutputStrategy fizzBuzzOutputStrategy) {
+        this._fizzBuzzOutputStrategy = fizzBuzzOutputStrategy;
+    }
+
+    @Override
+    public void output(final String outputStringToOutput) {
+        try {
+            this._fizzBuzzOutputStrategy.output(outputStringToOutput);
+        } catch (final Exception exceptionFromDoingOutput) {
+            // We're the enterprise...we don't get exceptions!
+        } catch (final Throwable throwableFromDoingOutput) {
+            // We're the enterprise...we don't get throwables either!
+        }
+    }
+}
+```
+
+### Purpose
+
+This adapter wraps a standard output strategy and catches all exceptions, making it "enterprise-safe" by ensuring no exceptions propagate to the caller.
+
+### Other adapters
+
+- `LoopContextStateRetrievalToSingleStepOutputGenerationAdapter`: Adapts loop context to output generation interface
+
+## Singleton pattern
+
+The Singleton pattern ensures a class has only one instance and provides a global point of access.
+
+### Application context holder
+
+```java src/main/java/.../impl/ApplicationContextHolder.java
+@Service
+public class ApplicationContextHolder implements ApplicationContextAware {
+
+    private static ApplicationContext applicationContext;
+
+    private static class ApplicationContextReferenceUpdater {
+        void updateApplicationContextReference(final ApplicationContext applicationContext) {
+            ApplicationContextHolder.applicationContext = applicationContext;
+        }
+    }
+
+    private static class ApplicationContextReferenceUpdaterHolder {
+        static ApplicationContextReferenceUpdater INSTANCE = new ApplicationContextReferenceUpdater();
+    }
+
+    @Override
+    public void setApplicationContext(final ApplicationContext applicationContext) throws BeansException {
+        ApplicationContextReferenceUpdaterHolder.INSTANCE.updateApplicationContextReference(applicationContext);
+    }
+
+    public static ApplicationContext getApplicationContext() {
+        return ApplicationContextHolder.applicationContext;
+    }
+}
+```
+
+This implementation uses the "Initialization-on-demand holder" idiom for thread-safe lazy initialization.
+
+<Note>
+  Spring's `@Service` annotation already makes beans singletons by default, but this implementation provides additional control over the singleton lifecycle.
+</Note>
+
+## Template method pattern
+
+The loop execution framework uses a template method approach:
+
+```java src/main/java/.../impl/loop/LoopRunner.java
+public final class LoopRunner {
+
+    private final LoopContextStateManipulation myStateManipulation;
+    private final LoopContextStateRetrieval myStateRetrieval;
+    private final LoopPayloadExecution myPayload;
+
+    public void runLoop() {
+        for (this.myStateManipulation.start(); 
+             this.myStateManipulation.shouldProceed(); 
+             this.myStateManipulation.proceed()) {
+            this.myPayload.runLoopPayload(this.myStateRetrieval);
+        }
+    }
+}
+```
+
+The loop structure is fixed, but the initialization, condition, increment, and payload are all customizable through dependency injection.
+
+## Pattern combination
+
+Many of these patterns work together:
+
+```mermaid
+graph TD
+    A[Factory Pattern] -->|Creates| B[Strategy Pattern]
+    B -->|Used by| C[Visitor Pattern]
+    C -->|Wrapped by| D[Adapter Pattern]
+    E[Singleton Pattern] -->|Manages| A
+```
+
+## Best practices
+
+<CardGroup cols={2}>
+  <Card title="Keep strategies focused" icon="bullseye">
+    Each strategy should have a single, well-defined purpose
+  </Card>
+  
+  <Card title="Use interfaces" icon="diagram-project">
+    Always program to interfaces, not implementations
+  </Card>
+  
+  <Card title="Inject dependencies" icon="syringe">
+    Let Spring manage object creation and wiring
+  </Card>
+  
+  <Card title="Test in isolation" icon="flask">
+    Each pattern should be testable independently
+  </Card>
+</CardGroup>
+
+## Related documentation
+
+- [Architecture overview](/architecture/overview) - High-level system architecture
+- [Dependency injection](/architecture/dependency-injection) - Spring configuration details

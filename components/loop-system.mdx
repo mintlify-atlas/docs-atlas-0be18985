@@ -1,0 +1,317 @@
+---
+title: Loop abstraction components
+description: Enterprise-grade loop control system with context management and state manipulation
+---
+
+## Overview
+
+The loop abstraction system provides a sophisticated, object-oriented approach to loop operations. It separates loop initialization, condition checking, iteration, and finalization into distinct components.
+
+## Core interfaces
+
+### LoopContextStateManipulation
+
+Interface for manipulating the loop's state during execution.
+
+```java
+public interface LoopContextStateManipulation {
+    public void start();
+    public boolean shouldProceed();
+    public void proceed();
+}
+```
+
+#### Methods
+
+<ParamField path="start" type="void">
+  Initializes the loop to its starting state.
+</ParamField>
+
+<ParamField path="shouldProceed" type="boolean">
+  Determines if the loop should continue executing. Returns `true` if the loop should continue, `false` otherwise.
+</ParamField>
+
+<ParamField path="proceed" type="void">
+  Advances the loop to the next iteration.
+</ParamField>
+
+### LoopContextStateRetrieval
+
+Interface for retrieving the current state of the loop.
+
+```java
+public interface LoopContextStateRetrieval {
+    public int getControlParameter();
+}
+```
+
+<ParamField path="getControlParameter" type="int">
+  Returns the current value of the loop control parameter.
+</ParamField>
+
+### LoopPayloadExecution
+
+Interface for executing the loop body.
+
+```java
+public interface LoopPayloadExecution {
+    public void runLoopPayload(LoopContextStateRetrieval stateRetrieval);
+}
+```
+
+<ParamField path="runLoopPayload" type="void">
+  Executes the payload for a single loop iteration.
+  
+  <Expandable title="Parameters">
+    <ParamField path="stateRetrieval" type="LoopContextStateRetrieval">
+      Interface for retrieving the current loop state
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Core implementations
+
+### LoopRunner
+
+Orchestrates the loop execution by coordinating state manipulation and payload execution.
+
+```java
+public final class LoopRunner {
+    
+    private final LoopContextStateManipulation myStateManipulation;
+    private final LoopContextStateRetrieval myStateRetrieval;
+    private final LoopPayloadExecution myPayload;
+    
+    public LoopRunner(
+        final LoopContextStateManipulation stateManipulation,
+        final LoopContextStateRetrieval stateRetrieval,
+        final LoopPayloadExecution payload
+    ) {
+        super();
+        this.myStateManipulation = stateManipulation;
+        this.myStateRetrieval = stateRetrieval;
+        this.myPayload = payload;
+    }
+    
+    public void runLoop() {
+        for (this.myStateManipulation.start(); 
+             this.myStateManipulation.shouldProceed(); 
+             this.myStateManipulation.proceed()) {
+            this.myPayload.runLoopPayload(this.myStateRetrieval);
+        }
+    }
+}
+```
+
+#### Constructor
+
+<ParamField path="LoopRunner" type="constructor">
+  Creates a new LoopRunner instance.
+  
+  <Expandable title="Parameters">
+    <ParamField path="stateManipulation" type="LoopContextStateManipulation">
+      Component responsible for managing loop state
+    </ParamField>
+    
+    <ParamField path="stateRetrieval" type="LoopContextStateRetrieval">
+      Component responsible for retrieving loop state
+    </ParamField>
+    
+    <ParamField path="payload" type="LoopPayloadExecution">
+      Component that executes the loop body
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Methods
+
+<ParamField path="runLoop" type="void">
+  Executes the complete loop from start to finish.
+</ParamField>
+
+### LoopContext
+
+Manages the complete state of a loop operation, implementing both state manipulation and retrieval.
+
+```java
+public final class LoopContext 
+    implements LoopContextStateManipulation, LoopContextStateRetrieval {
+    
+    private final LoopInitializer myLoopInitializer;
+    private final LoopFinalizer myLoopFinalizer;
+    private final LoopCondition myLoopCondition;
+    private final LoopStep myLoopStep;
+    private int myCurrentControlParameterValue;
+    
+    public LoopContext(final int nLoopControlParameterFinalValue) {
+        // Initialize components via Spring ApplicationContext
+    }
+    
+    @Override
+    public void start() {
+        this.myCurrentControlParameterValue =
+            this.myLoopInitializer.getLoopInitializationPoint();
+    }
+    
+    @Override
+    public boolean shouldProceed() {
+        return this.myLoopCondition.evaluateLoop(
+            this.myCurrentControlParameterValue,
+            this.myLoopFinalizer.getLoopFinalizationPoint()
+        );
+    }
+    
+    @Override
+    public void proceed() {
+        this.myCurrentControlParameterValue =
+            this.myLoopStep.stepLoop(this.myCurrentControlParameterValue);
+    }
+    
+    @Override
+    public int getControlParameter() {
+        return this.myCurrentControlParameterValue;
+    }
+}
+```
+
+## Supporting components
+
+### LoopInitializer
+
+Provides the starting value for the loop.
+
+```java
+@Service
+public class LoopInitializer {
+    
+    public int getLoopInitializationPoint() {
+        return Constants.LOOP_INIT_VALUE;
+    }
+}
+```
+
+<ParamField path="getLoopInitializationPoint" type="int">
+  Returns the initial value for the loop control parameter (typically 1).
+</ParamField>
+
+### LoopFinalizer
+
+Stores and provides the final value for the loop.
+
+```java
+public final class LoopFinalizer {
+    
+    private final int nStoredLoopFinalValue;
+    
+    public LoopFinalizer(final int nLoopFinalValue) {
+        super();
+        this.nStoredLoopFinalValue = nLoopFinalValue;
+    }
+    
+    public int getLoopFinalizationPoint() {
+        return this.nStoredLoopFinalValue;
+    }
+}
+```
+
+<ParamField path="getLoopFinalizationPoint" type="int">
+  Returns the final value for the loop control parameter.
+</ParamField>
+
+### LoopCondition
+
+Evaluates whether the loop should continue.
+
+```java
+@Service
+public class LoopCondition {
+    
+    public boolean evaluateLoop(final int nCurrentNumber, final int nTotalCount) {
+        final ThreeWayIntegerComparisonResult comparisonResult = 
+            ThreeWayIntegerComparator.Compare(nCurrentNumber, nTotalCount);
+        if (ThreeWayIntegerComparisonResult.FirstIsLessThanSecond == comparisonResult) {
+            return true;
+        } else if (ThreeWayIntegerComparisonResult.FirstEqualsSecond == comparisonResult) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+```
+
+<ParamField path="evaluateLoop" type="boolean">
+  Evaluates the loop continuation condition.
+  
+  <Expandable title="Parameters">
+    <ParamField path="nCurrentNumber" type="int">
+      The current loop control value
+    </ParamField>
+    
+    <ParamField path="nTotalCount" type="int">
+      The final loop control value
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### LoopStep
+
+Increments the loop control parameter.
+
+```java
+@Service
+public class LoopStep {
+    
+    public int stepLoop(final int nCurrentNumber) {
+        return nCurrentNumber + Constants.LOOP_INC_VALUE;
+    }
+}
+```
+
+<ParamField path="stepLoop" type="int">
+  Calculates the next value for the loop control parameter.
+  
+  <Expandable title="Parameters">
+    <ParamField path="nCurrentNumber" type="int">
+      The current loop control value
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Architecture diagram
+
+```mermaid
+graph TD
+    A[LoopRunner] --> B[LoopContext]
+    A --> C[LoopPayloadExecution]
+    B --> D[LoopInitializer]
+    B --> E[LoopFinalizer]
+    B --> F[LoopCondition]
+    B --> G[LoopStep]
+```
+
+## Usage example
+
+```java
+// Create loop context with upper limit of 100
+final LoopContext loopContext = new LoopContext(100);
+
+// Create loop runner with context and payload
+final LoopRunner loopRunner = new LoopRunner(
+    loopContext,
+    loopContext,
+    myPayloadExecution
+);
+
+// Execute the loop
+loopRunner.runLoop();
+```
+
+<Note>
+  The loop system is designed to iterate from 1 to the specified upper limit (inclusive), incrementing by 1 each step.
+</Note>
+
+## Related components
+
+- [Strategy implementations](/components/strategies) - Uses the loop system for solution execution
+- [FizzBuzz interface](/components/fizzbuzz-interface) - Entry point that utilizes the loop system

@@ -1,0 +1,233 @@
+---
+title: Strategy pattern implementations
+description: Strategy classes for divisibility checking, output generation, and solution execution
+---
+
+## Overview
+
+FizzBuzz Enterprise Edition uses the Strategy pattern extensively to separate algorithmic concerns. This page documents the core strategy interfaces and their implementations.
+
+## Divisibility strategies
+
+### IsEvenlyDivisibleStrategy
+
+The base interface for determining if a number is evenly divisible according to specific rules.
+
+```java
+public interface IsEvenlyDivisibleStrategy {
+    public boolean isEvenlyDivisible(int theInteger);
+}
+```
+
+<ParamField path="isEvenlyDivisible" type="boolean">
+  Determines if the given integer meets the divisibility criteria.
+  
+  <Expandable title="Parameters">
+    <ParamField path="theInteger" type="int">
+      The integer to check for divisibility
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### FizzStrategy
+
+Checks if a number is divisible by 3.
+
+```java
+@Service
+public class FizzStrategy implements IsEvenlyDivisibleStrategy {
+    
+    public boolean isEvenlyDivisible(final int theInteger) {
+        if (NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                theInteger, FizzStrategyConstants.FIZZ_INTEGER_CONSTANT_VALUE)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+```
+
+<Info>
+  `FizzStrategyConstants.FIZZ_INTEGER_CONSTANT_VALUE` is set to 3.
+</Info>
+
+### BuzzStrategy
+
+Checks if a number is divisible by 5.
+
+```java
+@Service
+public class BuzzStrategy implements IsEvenlyDivisibleStrategy {
+    
+    public boolean isEvenlyDivisible(final int theInteger) {
+        if (NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                theInteger, BuzzStrategyConstants.BUZZ_INTEGER_CONSTANT_VALUE)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+}
+```
+
+<Info>
+  `BuzzStrategyConstants.BUZZ_INTEGER_CONSTANT_VALUE` is set to 5.
+</Info>
+
+### NoFizzNoBuzzStrategy
+
+Checks if a number is neither divisible by 3 nor by 5.
+
+```java
+@Service
+public class NoFizzNoBuzzStrategy implements IsEvenlyDivisibleStrategy {
+    
+    public boolean isEvenlyDivisible(final int theInteger) {
+        if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                theInteger, NoFizzNoBuzzStrategyConstants.NO_FIZZ_INTEGER_CONSTANT_VALUE)) {
+            if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                    theInteger, NoFizzNoBuzzStrategyConstants.NO_BUZZ_INTEGER_CONSTANT_VALUE)) {
+                return true;
+            } else {
+                return false;
+            }
+        } else if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                theInteger, NoFizzNoBuzzStrategyConstants.NO_BUZZ_INTEGER_CONSTANT_VALUE)) {
+            if (!NumberIsMultipleOfAnotherNumberVerifier.numberIsMultipleOfAnotherNumber(
+                    theInteger, NoFizzNoBuzzStrategyConstants.NO_FIZZ_INTEGER_CONSTANT_VALUE)) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
+}
+```
+
+## Output generation strategies
+
+### OutputGenerationStrategy
+
+Interface for generating output for a single step in the FizzBuzz sequence.
+
+```java
+public interface OutputGenerationStrategy {
+    void performGenerationForCurrentStep(
+        SingleStepOutputGenerationParameter generationParameter
+    );
+}
+```
+
+<ParamField path="performGenerationForCurrentStep" type="void">
+  Generates and outputs the result for the current step.
+  
+  <Expandable title="Parameters">
+    <ParamField path="generationParameter" type="SingleStepOutputGenerationParameter">
+      Contains the current integer value to process
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### SingleStepOutputGenerationStrategy
+
+Implementation that processes a single number through multiple output contexts.
+
+```java
+@Service
+public class SingleStepOutputGenerationStrategy implements OutputGenerationStrategy {
+    
+    private final List<OutputGenerationContext> contexts;
+    private final OutputGenerationContextVisitor contextVisitor;
+    private final StringPrinter myNewLinePrinter;
+    
+    @Autowired
+    public SingleStepOutputGenerationStrategy(
+        final FizzBuzzOutputGenerationContextVisitorFactory fizzBuzzOutputGenerationContextVisitorFactory,
+        final FizzStrategyFactory fizzStrategyFactory,
+        final FizzStringPrinterFactory fizzStringPrinterFactory,
+        final BuzzStrategyFactory buzzStrategyFactory,
+        final BuzzStringPrinterFactory buzzStringPrinterFactory,
+        final NoFizzNoBuzzStrategyFactory noFizzNoBuzzStrategyFactory,
+        final IntegerIntegerPrinterFactory integerIntegerPrinterFactory,
+        final NewLineStringPrinterFactory newLineStringPrinterFactory
+    ) {
+        // Implementation details...
+    }
+    
+    public void performGenerationForCurrentStep(
+        final SingleStepOutputGenerationParameter generationParameter
+    ) {
+        final int nGenerationParameter = generationParameter.retrieveIntegerValue();
+        final Iterator<OutputGenerationContext> iterator = this.contexts.iterator();
+        while (iterator.hasNext()) {
+            final OutputGenerationContext context = iterator.next();
+            this.contextVisitor.visit(context, nGenerationParameter);
+        }
+        this.myNewLinePrinter.print();
+    }
+}
+```
+
+<Note>
+  This strategy uses the Visitor pattern to check each context (Fizz, Buzz, NoFizzNoBuzz) and print the appropriate output.
+</Note>
+
+## Solution strategies
+
+### FizzBuzzSolutionStrategy
+
+Interface for executing the complete FizzBuzz solution.
+
+```java
+public interface FizzBuzzSolutionStrategy {
+    public void runSolution(int nFizzBuzzUpperLimit);
+}
+```
+
+<ParamField path="runSolution" type="void">
+  Executes the complete FizzBuzz algorithm.
+  
+  <Expandable title="Parameters">
+    <ParamField path="nFizzBuzzUpperLimit" type="int">
+      The upper limit for the FizzBuzz operation
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### EnterpriseGradeFizzBuzzSolutionStrategy
+
+Production implementation using the loop abstraction system.
+
+```java
+@Service
+public class EnterpriseGradeFizzBuzzSolutionStrategy implements FizzBuzzSolutionStrategy {
+    
+    private final LoopPayloadExecution _loopPayloadExecution;
+    
+    @Autowired
+    public EnterpriseGradeFizzBuzzSolutionStrategy(
+        final LoopPayloadExecution _loopPayloadExecution
+    ) {
+        super();
+        this._loopPayloadExecution = _loopPayloadExecution;
+    }
+    
+    @Override
+    public void runSolution(final int nFizzBuzzUpperLimit) {
+        final LoopContext loopContext = new LoopContext(nFizzBuzzUpperLimit);
+        final LoopRunner loopRunner = new LoopRunner(
+            loopContext, loopContext, this._loopPayloadExecution
+        );
+        loopRunner.runLoop();
+    }
+}
+```
+
+## Related components
+
+- [Loop system components](/components/loop-system) - Loop abstraction used by solution strategies
+- [Visitor pattern](/components/visitors) - Visitor pattern for output generation
+- [Factory implementations](/components/factories) - Factories for creating strategy instances

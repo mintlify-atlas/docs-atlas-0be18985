@@ -1,0 +1,284 @@
+---
+title: Factory pattern implementations
+description: Factory classes for creating strategy, printer, and visitor instances
+---
+
+## Overview
+
+FizzBuzz Enterprise Edition uses the Factory pattern to create and manage component instances. All factories are Spring-managed services that support dependency injection.
+
+## Strategy factories
+
+### FizzBuzzSolutionStrategyFactory
+
+Factory interface for creating FizzBuzz solution strategies.
+
+```java
+public interface FizzBuzzSolutionStrategyFactory {
+    public FizzBuzzSolutionStrategy createFizzBuzzSolutionStrategy();
+}
+```
+
+<ParamField path="createFizzBuzzSolutionStrategy" type="FizzBuzzSolutionStrategy">
+  Creates a new instance of a FizzBuzz solution strategy.
+</ParamField>
+
+### EnterpriseGradeFizzBuzzSolutionStrategyFactory
+
+Production implementation that creates enterprise-grade solution strategies.
+
+```java
+@Service
+public class EnterpriseGradeFizzBuzzSolutionStrategyFactory 
+    implements FizzBuzzSolutionStrategyFactory {
+    
+    private final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy;
+    
+    @Autowired
+    public EnterpriseGradeFizzBuzzSolutionStrategyFactory(
+        final FizzBuzzSolutionStrategy _fizzBuzzSolutionStrategy
+    ) {
+        super();
+        this._fizzBuzzSolutionStrategy = _fizzBuzzSolutionStrategy;
+    }
+    
+    @Override
+    public FizzBuzzSolutionStrategy createFizzBuzzSolutionStrategy() {
+        return this._fizzBuzzSolutionStrategy;
+    }
+}
+```
+
+### IsEvenlyDivisibleStrategyFactory
+
+Factory interface for creating divisibility checking strategies.
+
+```java
+public interface IsEvenlyDivisibleStrategyFactory {
+    public IsEvenlyDivisibleStrategy createIsEvenlyDivisibleStrategy();
+}
+```
+
+<ParamField path="createIsEvenlyDivisibleStrategy" type="IsEvenlyDivisibleStrategy">
+  Creates a new instance of a divisibility checking strategy.
+</ParamField>
+
+### FizzStrategyFactory
+
+Creates instances of the Fizz divisibility strategy.
+
+```java
+@Service
+public class FizzStrategyFactory implements IsEvenlyDivisibleStrategyFactory {
+    
+    private final FizzStrategy _fizzStrategy;
+    
+    @Autowired
+    public FizzStrategyFactory(final FizzStrategy _fizzStrategy) {
+        super();
+        this._fizzStrategy = _fizzStrategy;
+    }
+    
+    @Override
+    public IsEvenlyDivisibleStrategy createIsEvenlyDivisibleStrategy() {
+        return this._fizzStrategy;
+    }
+}
+```
+
+### BuzzStrategyFactory
+
+Creates instances of the Buzz divisibility strategy.
+
+```java
+@Service
+public class BuzzStrategyFactory implements IsEvenlyDivisibleStrategyFactory {
+    // Similar implementation to FizzStrategyFactory
+}
+```
+
+### NoFizzNoBuzzStrategyFactory
+
+Creates instances of the NoFizzNoBuzz strategy.
+
+```java
+@Service
+public class NoFizzNoBuzzStrategyFactory implements IsEvenlyDivisibleStrategyFactory {
+    // Similar implementation to FizzStrategyFactory
+}
+```
+
+## Printer factories
+
+### StringPrinterFactory
+
+Factory interface for creating string printer instances.
+
+```java
+public interface StringPrinterFactory {
+    public StringPrinter createStringPrinter();
+}
+```
+
+<ParamField path="createStringPrinter" type="StringPrinter">
+  Creates a new instance of a string printer.
+</ParamField>
+
+### FizzStringPrinterFactory
+
+Creates printers for outputting "Fizz" strings.
+
+```java
+@Service
+public class FizzStringPrinterFactory implements StringPrinterFactory {
+    
+    private final FizzStringPrinter _fizzStringPrinter;
+    
+    @Autowired
+    public FizzStringPrinterFactory(final FizzStringPrinter _fizzStringPrinter) {
+        super();
+        this._fizzStringPrinter = _fizzStringPrinter;
+    }
+    
+    @Override
+    public StringPrinter createStringPrinter() {
+        return this._fizzStringPrinter;
+    }
+}
+```
+
+### BuzzStringPrinterFactory
+
+Creates printers for outputting "Buzz" strings.
+
+```java
+@Service
+public class BuzzStringPrinterFactory implements StringPrinterFactory {
+    // Similar implementation to FizzStringPrinterFactory
+}
+```
+
+### NewLineStringPrinterFactory
+
+Creates printers for outputting newline characters.
+
+```java
+@Service
+public class NewLineStringPrinterFactory implements StringPrinterFactory {
+    // Similar implementation to FizzStringPrinterFactory
+}
+```
+
+### IntegerPrinterFactory
+
+Factory interface for creating integer printer instances.
+
+```java
+public interface IntegerPrinterFactory {
+    public IntegerPrinter createPrinter();
+}
+```
+
+<ParamField path="createPrinter" type="IntegerPrinter">
+  Creates a new instance of an integer printer.
+</ParamField>
+
+### IntegerIntegerPrinterFactory
+
+Creates printers for outputting integer values.
+
+```java
+@Service
+public class IntegerIntegerPrinterFactory implements IntegerPrinterFactory {
+    
+    private final IntegerIntegerPrinter _integerIntegerPrinter;
+    
+    @Autowired
+    public IntegerIntegerPrinterFactory(
+        final IntegerIntegerPrinter _integerIntegerPrinter
+    ) {
+        super();
+        this._integerIntegerPrinter = _integerIntegerPrinter;
+    }
+    
+    @Override
+    public IntegerPrinter createPrinter() {
+        return this._integerIntegerPrinter;
+    }
+}
+```
+
+## Visitor factories
+
+### OutputGenerationContextVisitorFactory
+
+Factory interface for creating output generation context visitors.
+
+```java
+public interface OutputGenerationContextVisitorFactory {
+    public OutputGenerationContextVisitor createVisitor();
+}
+```
+
+<ParamField path="createVisitor" type="OutputGenerationContextVisitor">
+  Creates a new instance of an output generation context visitor.
+</ParamField>
+
+### FizzBuzzOutputGenerationContextVisitorFactory
+
+Creates visitors for FizzBuzz output generation contexts.
+
+```java
+@Service
+public class FizzBuzzOutputGenerationContextVisitorFactory 
+    implements OutputGenerationContextVisitorFactory {
+    // Implementation similar to other factories
+}
+```
+
+## Factory pattern benefits
+
+<CardGroup cols={2}>
+  <Card title="Dependency injection" icon="plug">
+    All factories support Spring's dependency injection, simplifying component wiring
+  </Card>
+  
+  <Card title="Testability" icon="flask">
+    Factories enable easy mocking and testing of individual components
+  </Card>
+  
+  <Card title="Flexibility" icon="wand-magic-sparkles">
+    Implementations can be swapped without modifying client code
+  </Card>
+  
+  <Card title="Single responsibility" icon="bullseye">
+    Creation logic is separated from business logic
+  </Card>
+</CardGroup>
+
+## Usage example
+
+```java
+@Service
+public class MyService {
+    
+    private final FizzStrategyFactory fizzStrategyFactory;
+    
+    @Autowired
+    public MyService(FizzStrategyFactory fizzStrategyFactory) {
+        this.fizzStrategyFactory = fizzStrategyFactory;
+    }
+    
+    public void checkDivisibility(int number) {
+        IsEvenlyDivisibleStrategy strategy = 
+            fizzStrategyFactory.createIsEvenlyDivisibleStrategy();
+        boolean result = strategy.isEvenlyDivisible(number);
+    }
+}
+```
+
+## Related components
+
+- [Strategy implementations](/components/strategies) - Components created by strategy factories
+- [Printer implementations](/components/printers) - Components created by printer factories
+- [Visitor pattern](/components/visitors) - Components created by visitor factories

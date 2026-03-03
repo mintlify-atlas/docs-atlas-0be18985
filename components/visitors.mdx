@@ -1,0 +1,286 @@
+---
+title: Visitor pattern for output generation
+description: Visitor and context classes for processing output generation
+---
+
+## Overview
+
+The visitor pattern is used to separate the algorithm for determining what to print from the actual printing mechanism. This enables flexible output generation based on divisibility rules.
+
+## Core interfaces
+
+### OutputGenerationContext
+
+Represents a context that combines a divisibility strategy with a printer.
+
+```java
+public interface OutputGenerationContext {
+    public IsEvenlyDivisibleStrategy getStrategy();
+    public DataPrinter getPrinter();
+}
+```
+
+#### Methods
+
+<ParamField path="getStrategy" type="IsEvenlyDivisibleStrategy">
+  Returns the divisibility checking strategy for this context.
+</ParamField>
+
+<ParamField path="getPrinter" type="DataPrinter">
+  Returns the printer to use when the strategy condition is met.
+</ParamField>
+
+### OutputGenerationContextVisitor
+
+Defines the visitor interface for processing output generation contexts.
+
+```java
+public interface OutputGenerationContextVisitor {
+    public void visit(OutputGenerationContext context, int nGenerationParameter);
+}
+```
+
+<ParamField path="visit" type="void">
+  Visits an output generation context and processes it with the given parameter.
+  
+  <Expandable title="Parameters">
+    <ParamField path="context" type="OutputGenerationContext">
+      The context containing strategy and printer
+    </ParamField>
+    
+    <ParamField path="nGenerationParameter" type="int">
+      The current integer value to check and potentially print
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Implementations
+
+### FizzBuzzOutputGenerationContext
+
+Concrete implementation that pairs a divisibility strategy with a printer.
+
+```java
+public final class FizzBuzzOutputGenerationContext implements OutputGenerationContext {
+    
+    private final DataPrinter printer;
+    private final IsEvenlyDivisibleStrategy strategy;
+    
+    public FizzBuzzOutputGenerationContext(
+        final IsEvenlyDivisibleStrategy strategy,
+        final DataPrinter printer
+    ) {
+        super();
+        this.strategy = strategy;
+        this.printer = printer;
+    }
+    
+    @Override
+    public DataPrinter getPrinter() {
+        return this.printer;
+    }
+    
+    @Override
+    public IsEvenlyDivisibleStrategy getStrategy() {
+        return this.strategy;
+    }
+}
+```
+
+#### Constructor
+
+<ParamField path="FizzBuzzOutputGenerationContext" type="constructor">
+  Creates a new output generation context.
+  
+  <Expandable title="Parameters">
+    <ParamField path="strategy" type="IsEvenlyDivisibleStrategy">
+      The divisibility checking strategy (e.g., FizzStrategy, BuzzStrategy)
+    </ParamField>
+    
+    <ParamField path="printer" type="DataPrinter">
+      The printer to use for output (e.g., FizzStringPrinter, IntegerIntegerPrinter)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### FizzBuzzOutputGenerationContextVisitor
+
+Visitor implementation that checks divisibility and prints accordingly.
+
+```java
+@Service
+public class FizzBuzzOutputGenerationContextVisitor 
+    implements OutputGenerationContextVisitor {
+    
+    @Override
+    public void visit(
+        final OutputGenerationContext context, 
+        final int nGenerationParameter
+    ) {
+        final IsEvenlyDivisibleStrategy strategy = context.getStrategy();
+        if (strategy.isEvenlyDivisible(nGenerationParameter)) {
+            final DataPrinter printer = context.getPrinter();
+            printer.printValue(new Integer(nGenerationParameter));
+        }
+    }
+}
+```
+
+#### Behavior
+
+The visitor follows this algorithm:
+
+<Steps>
+  <Step title="Retrieve strategy">
+    Get the divisibility strategy from the context
+  </Step>
+  
+  <Step title="Check divisibility">
+    Check if the current number is evenly divisible using the strategy
+  </Step>
+  
+  <Step title="Print conditionally">
+    If divisible, retrieve the printer and output the value
+  </Step>
+  
+  <Step title="Skip if not divisible">
+    If not divisible, do nothing and return
+  </Step>
+</Steps>
+
+## Usage in SingleStepOutputGenerationStrategy
+
+The visitor pattern is used in `SingleStepOutputGenerationStrategy` to process multiple contexts:
+
+```java
+@Service
+public class SingleStepOutputGenerationStrategy implements OutputGenerationStrategy {
+    
+    private final List<OutputGenerationContext> contexts;
+    private final OutputGenerationContextVisitor contextVisitor;
+    
+    @Autowired
+    public SingleStepOutputGenerationStrategy(
+        final FizzBuzzOutputGenerationContextVisitorFactory fizzBuzzOutputGenerationContextVisitorFactory,
+        final FizzStrategyFactory fizzStrategyFactory,
+        final FizzStringPrinterFactory fizzStringPrinterFactory,
+        final BuzzStrategyFactory buzzStrategyFactory,
+        final BuzzStringPrinterFactory buzzStringPrinterFactory,
+        final NoFizzNoBuzzStrategyFactory noFizzNoBuzzStrategyFactory,
+        final IntegerIntegerPrinterFactory integerIntegerPrinterFactory,
+        final NewLineStringPrinterFactory newLineStringPrinterFactory
+    ) {
+        super();
+        this.contextVisitor = fizzBuzzOutputGenerationContextVisitorFactory.createVisitor();
+        this.contexts = new ArrayList<OutputGenerationContext>();
+        
+        // Create context for Fizz (divisible by 3)
+        this.contexts.add(new FizzBuzzOutputGenerationContext(
+            fizzStrategyFactory.createIsEvenlyDivisibleStrategy(),
+            fizzStringPrinterFactory.createStringPrinter()
+        ));
+        
+        // Create context for Buzz (divisible by 5)
+        this.contexts.add(new FizzBuzzOutputGenerationContext(
+            buzzStrategyFactory.createIsEvenlyDivisibleStrategy(),
+            buzzStringPrinterFactory.createStringPrinter()
+        ));
+        
+        // Create context for regular numbers (not divisible by 3 or 5)
+        this.contexts.add(new FizzBuzzOutputGenerationContext(
+            noFizzNoBuzzStrategyFactory.createIsEvenlyDivisibleStrategy(),
+            integerIntegerPrinterFactory.createPrinter()
+        ));
+    }
+    
+    public void performGenerationForCurrentStep(
+        final SingleStepOutputGenerationParameter generationParameter
+    ) {
+        final int nGenerationParameter = generationParameter.retrieveIntegerValue();
+        final Iterator<OutputGenerationContext> iterator = this.contexts.iterator();
+        
+        // Visit each context with the current number
+        while (iterator.hasNext()) {
+            final OutputGenerationContext context = iterator.next();
+            this.contextVisitor.visit(context, nGenerationParameter);
+        }
+        
+        this.myNewLinePrinter.print();
+    }
+}
+```
+
+## Visitor pattern flow
+
+```mermaid
+sequenceDiagram
+    participant Strategy as SingleStepOutputGenerationStrategy
+    participant Visitor as FizzBuzzOutputGenerationContextVisitor
+    participant Context as FizzBuzzOutputGenerationContext
+    participant DivStrategy as IsEvenlyDivisibleStrategy
+    participant Printer as DataPrinter
+    
+    Strategy->>Visitor: visit(context, number)
+    Visitor->>Context: getStrategy()
+    Context->>Visitor: return strategy
+    Visitor->>DivStrategy: isEvenlyDivisible(number)
+    DivStrategy->>Visitor: return boolean
+    alt is divisible
+        Visitor->>Context: getPrinter()
+        Context->>Visitor: return printer
+        Visitor->>Printer: printValue(number)
+    end
+```
+
+## Context examples
+
+Here are typical contexts created for FizzBuzz:
+
+<CodeGroup>
+```java Fizz context
+new FizzBuzzOutputGenerationContext(
+    fizzStrategy,           // Checks divisibility by 3
+    fizzStringPrinter      // Prints "Fizz"
+)
+```
+
+```java Buzz context
+new FizzBuzzOutputGenerationContext(
+    buzzStrategy,           // Checks divisibility by 5
+    buzzStringPrinter      // Prints "Buzz"
+)
+```
+
+```java Number context
+new FizzBuzzOutputGenerationContext(
+    noFizzNoBuzzStrategy,   // Checks NOT divisible by 3 or 5
+    integerPrinter         // Prints the number
+)
+```
+</CodeGroup>
+
+## Design benefits
+
+<CardGroup cols={2}>
+  <Card title="Separation of concerns" icon="layer-group">
+    Strategy selection is separate from printing logic
+  </Card>
+  
+  <Card title="Extensibility" icon="plus">
+    New contexts can be added without modifying the visitor
+  </Card>
+  
+  <Card title="Reusability" icon="recycle">
+    Same visitor can process different context collections
+  </Card>
+  
+  <Card title="Testability" icon="flask">
+    Each component can be tested independently
+  </Card>
+</CardGroup>
+
+## Related components
+
+- [Strategy implementations](/components/strategies) - Divisibility strategies used in contexts
+- [Printer implementations](/components/printers) - Printers used in contexts
+- [Factory implementations](/components/factories) - Factories for creating visitors and contexts

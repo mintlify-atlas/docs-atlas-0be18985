@@ -1,0 +1,287 @@
+---
+title: Printer implementations
+description: Output printer components for strings, integers, and data values
+---
+
+## Overview
+
+The printer system provides a hierarchical set of interfaces and implementations for outputting data to the console. All printers follow the strategy pattern and support polymorphic behavior.
+
+## Core interfaces
+
+### DataPrinter
+
+The base interface for all printer types.
+
+```java
+public interface DataPrinter {
+    public void print();
+    public void printValue(Object value);
+}
+```
+
+#### Methods
+
+<ParamField path="print" type="void">
+  Prints the default output for this printer without parameters.
+</ParamField>
+
+<ParamField path="printValue" type="void">
+  Prints a value with type-specific handling.
+  
+  <Expandable title="Parameters">
+    <ParamField path="value" type="Object">
+      The value to print (implementation-specific type)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### StringPrinter
+
+Interface for printers that output string values.
+
+```java
+public interface StringPrinter extends DataPrinter {
+    public void print();
+}
+```
+
+<Info>
+  `StringPrinter` extends `DataPrinter` and emphasizes the parameterless `print()` method for string output.
+</Info>
+
+### IntegerPrinter
+
+Interface for printers that output integer values.
+
+```java
+public interface IntegerPrinter extends DataPrinter {
+    public void printInteger(int theInteger);
+}
+```
+
+<ParamField path="printInteger" type="void">
+  Prints an integer value.
+  
+  <Expandable title="Parameters">
+    <ParamField path="theInteger" type="int">
+      The integer value to print
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## String printer implementations
+
+### FizzStringPrinter
+
+Prints the string "Fizz" to the console.
+
+```java
+@Service
+public class FizzStringPrinter implements StringPrinter {
+    
+    private final SystemOutFizzBuzzOutputStrategyFactory _systemOutFizzBuzzOutputStrategyFactory;
+    private final FizzStringReturnerFactory _fizzStringReturnerFactory;
+    
+    @Autowired
+    public FizzStringPrinter(
+        final FizzStringReturnerFactory _fizzStringReturnerFactory,
+        final SystemOutFizzBuzzOutputStrategyFactory _systemOutFizzBuzzOutputStrategyFactory
+    ) {
+        super();
+        this._fizzStringReturnerFactory = _fizzStringReturnerFactory;
+        this._systemOutFizzBuzzOutputStrategyFactory = _systemOutFizzBuzzOutputStrategyFactory;
+    }
+    
+    public void print() {
+        final StringStringReturner myFizzStringReturner = 
+            this._fizzStringReturnerFactory.createStringStringReturner();
+        final FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter myOutputAdapter =
+            new FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter(
+                this._systemOutFizzBuzzOutputStrategyFactory.createOutputStrategy()
+            );
+        myOutputAdapter.output(myFizzStringReturner.getReturnString());
+    }
+    
+    @Override
+    public void printValue(final Object value) {
+        this.print();
+    }
+}
+```
+
+<Note>
+  `FizzStringPrinter` outputs "Fizz" regardless of the value parameter passed to `printValue()`.
+</Note>
+
+### BuzzStringPrinter
+
+Prints the string "Buzz" to the console.
+
+```java
+@Service
+public class BuzzStringPrinter implements StringPrinter {
+    // Similar implementation to FizzStringPrinter, outputs "Buzz"
+}
+```
+
+### NewLineStringPrinter
+
+Prints a newline character to the console.
+
+```java
+@Service
+public class NewLineStringPrinter implements StringPrinter {
+    // Similar implementation to FizzStringPrinter, outputs a newline
+}
+```
+
+## Integer printer implementations
+
+### IntegerIntegerPrinter
+
+Prints integer values to the console.
+
+```java
+@Service
+public class IntegerIntegerPrinter implements IntegerPrinter {
+    
+    private final SystemOutFizzBuzzOutputStrategyFactory _systemOutFizzBuzzOutputStrategyFactory;
+    private final IntegerIntegerStringReturnerFactory _integerIntegerStringReturnerFactory;
+    
+    @Autowired
+    public IntegerIntegerPrinter(
+        final IntegerIntegerStringReturnerFactory _integerIntegerStringReturnerFactory,
+        final SystemOutFizzBuzzOutputStrategyFactory _systemOutFizzBuzzOutputStrategyFactory
+    ) {
+        super();
+        this._integerIntegerStringReturnerFactory = _integerIntegerStringReturnerFactory;
+        this._systemOutFizzBuzzOutputStrategyFactory = _systemOutFizzBuzzOutputStrategyFactory;
+    }
+    
+    public void printInteger(final int theInteger) {
+        final IntegerStringReturner myIntegerStringReturner =
+            this._integerIntegerStringReturnerFactory.createIntegerStringReturner();
+        final String myIntegerString = 
+            myIntegerStringReturner.getIntegerReturnString(theInteger);
+        final FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter myOutputAdapter =
+            new FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter(
+                this._systemOutFizzBuzzOutputStrategyFactory.createOutputStrategy()
+            );
+        myOutputAdapter.output(myIntegerString);
+    }
+    
+    @Override
+    public void print() {
+        throw new UnsupportedOperationException(
+            Constants.COM_SERIOUSCOMPANY_BUSINESS_JAVA_FIZZBUZZ_PACKAGENAMINGPACKAGE_IMPL_PRINTERS_INTEGER_INTEGER_PRINTER_PRINT
+        );
+    }
+    
+    @Override
+    public void printValue(final Object value) {
+        this.printInteger((Integer) value);
+    }
+}
+```
+
+<Warning>
+  Calling `print()` without parameters on `IntegerIntegerPrinter` throws an `UnsupportedOperationException`. Always use `printInteger(int)` or `printValue(Object)` instead.
+</Warning>
+
+## Printer hierarchy
+
+```mermaid
+graph TD
+    A[DataPrinter] --> B[StringPrinter]
+    A --> C[IntegerPrinter]
+    B --> D[FizzStringPrinter]
+    B --> E[BuzzStringPrinter]
+    B --> F[NewLineStringPrinter]
+    C --> G[IntegerIntegerPrinter]
+```
+
+## Output strategy integration
+
+All printer implementations use the following components:
+
+<CardGroup cols={2}>
+  <Card title="String returners" icon="arrow-turn-down-left">
+    Convert data to string representations before printing
+  </Card>
+  
+  <Card title="Output strategies" icon="print">
+    Handle the actual console output operations
+  </Card>
+  
+  <Card title="Adapter pattern" icon="plug">
+    `FizzBuzzOutputStrategyToFizzBuzzExceptionSafeOutputStrategyAdapter` wraps output strategies for exception safety
+  </Card>
+  
+  <Card title="Factory pattern" icon="industry">
+    All components are created via factories for dependency injection
+  </Card>
+</CardGroup>
+
+## Usage example
+
+```java
+@Service
+public class OutputService {
+    
+    @Autowired
+    private FizzStringPrinter fizzPrinter;
+    
+    @Autowired
+    private IntegerIntegerPrinter integerPrinter;
+    
+    public void printFizz() {
+        fizzPrinter.print();
+    }
+    
+    public void printNumber(int number) {
+        integerPrinter.printInteger(number);
+    }
+    
+    public void printValue(DataPrinter printer, Object value) {
+        printer.printValue(value);
+    }
+}
+```
+
+## Common patterns
+
+<AccordionGroup>
+  <Accordion title="Using printValue for polymorphism">
+    The `printValue(Object)` method enables polymorphic printing:
+    
+    ```java
+    DataPrinter printer = selectPrinter(condition);
+    printer.printValue(someValue);
+    ```
+  </Accordion>
+  
+  <Accordion title="String printers ignore parameters">
+    String printers like `FizzStringPrinter` ignore the value parameter:
+    
+    ```java
+    fizzPrinter.printValue(42);  // Prints "Fizz", not 42
+    ```
+  </Accordion>
+  
+  <Accordion title="Integer printers require values">
+    Integer printers need a value and will throw exceptions if called without one:
+    
+    ```java
+    integerPrinter.printInteger(42);     // Correct
+    integerPrinter.printValue(42);       // Correct
+    integerPrinter.print();              // Throws UnsupportedOperationException
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Related components
+
+- [Factory implementations](/components/factories) - Factories for creating printer instances
+- [Visitor pattern](/components/visitors) - Visitors use printers for output generation
+- [Strategy implementations](/components/strategies) - Strategies coordinate printer usage

@@ -1,0 +1,124 @@
+---
+title: FizzBuzz interface
+description: Main FizzBuzz interface and standard implementation
+---
+
+## Overview
+
+The `FizzBuzz` interface is the primary entry point for the FizzBuzz Enterprise Edition system. It defines the contract for executing FizzBuzz operations and is implemented by the `StandardFizzBuzz` class.
+
+## Interface definition
+
+### FizzBuzz
+
+The core interface that defines the FizzBuzz operation.
+
+```java
+package com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.interfaces;
+
+public interface FizzBuzz {
+    void fizzBuzz(int nFizzBuzzUpperLimit);
+}
+```
+
+#### Methods
+
+<ParamField path="fizzBuzz" type="void">
+  Executes the FizzBuzz algorithm up to the specified upper limit.
+  
+  <Expandable title="Parameters">
+    <ParamField path="nFizzBuzzUpperLimit" type="int">
+      The upper limit for the FizzBuzz operation (inclusive)
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Standard implementation
+
+### StandardFizzBuzz
+
+The production-ready implementation of the `FizzBuzz` interface, utilizing Spring dependency injection and the factory pattern.
+
+```java
+@Service
+public class StandardFizzBuzz implements FizzBuzz {
+    
+    private final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory;
+    
+    @Autowired
+    public StandardFizzBuzz(
+        final FizzBuzzSolutionStrategyFactory _fizzBuzzSolutionStrategyFactory
+    ) {
+        super();
+        this._fizzBuzzSolutionStrategyFactory = _fizzBuzzSolutionStrategyFactory;
+    }
+    
+    public void fizzBuzz(final int nFizzBuzzUpperLimit) {
+        final FizzBuzzSolutionStrategy mySolutionStrategy =
+            this._fizzBuzzSolutionStrategyFactory.createFizzBuzzSolutionStrategy();
+        mySolutionStrategy.runSolution(nFizzBuzzUpperLimit);
+    }
+}
+```
+
+#### Constructor
+
+<ParamField path="StandardFizzBuzz" type="constructor">
+  Creates a new StandardFizzBuzz instance with dependency injection.
+  
+  <Expandable title="Parameters">
+    <ParamField path="_fizzBuzzSolutionStrategyFactory" type="FizzBuzzSolutionStrategyFactory">
+      Factory for creating FizzBuzz solution strategy instances
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+#### Methods
+
+<ParamField path="fizzBuzz" type="void">
+  Executes the FizzBuzz algorithm by delegating to the appropriate solution strategy.
+  
+  <Expandable title="Parameters">
+    <ParamField path="nFizzBuzzUpperLimit" type="int">
+      The upper limit for the FizzBuzz operation
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Architecture
+
+The `StandardFizzBuzz` implementation follows enterprise design patterns:
+
+<Steps>
+  <Step title="Dependency injection">
+    Uses Spring Framework's `@Autowired` annotation for automatic dependency injection
+  </Step>
+  
+  <Step title="Factory pattern">
+    Delegates strategy creation to `FizzBuzzSolutionStrategyFactory`
+  </Step>
+  
+  <Step title="Strategy pattern">
+    Executes the algorithm through a `FizzBuzzSolutionStrategy` instance
+  </Step>
+</Steps>
+
+## Usage example
+
+```java
+// Spring will automatically inject dependencies
+@Autowired
+private FizzBuzz fizzBuzz;
+
+// Execute FizzBuzz from 1 to 100
+fizzBuzz.fizzBuzz(100);
+```
+
+<Note>
+  The `StandardFizzBuzz` class is annotated with `@Service`, making it automatically discoverable by Spring's component scanning.
+</Note>
+
+## Related components
+
+- [Strategy pattern implementations](/components/strategies) - Solution and divisibility strategies
+- [Factory pattern implementations](/components/factories) - Factory classes for creating components

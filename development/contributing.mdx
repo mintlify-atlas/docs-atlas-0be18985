@@ -1,0 +1,121 @@
+---
+title: Contributing guidelines
+description: How to contribute to FizzBuzz Enterprise Edition
+---
+
+We welcome contributions to FizzBuzz Enterprise Edition. This guide outlines our code of conduct and contribution process.
+
+## Code of conduct
+
+As contributors and maintainers of this project, we pledge to respect all people who contribute through reporting issues, posting feature requests, updating documentation, submitting pull requests or patches, and other activities.
+
+We are committed to making participation in this project a harassment-free experience for everyone, regardless of level of experience, gender, gender identity and expression, sexual orientation, disability, personal appearance, body size, race, ethnicity, age, or religion.
+
+### Unacceptable behavior
+
+Examples of unacceptable behavior by participants include:
+- Use of sexual language or imagery
+- Derogatory comments or personal attacks
+- Trolling
+- Public or private harassment
+- Insults
+- Other unprofessional conduct
+
+### Maintainer responsibilities
+
+Project maintainers have the right and responsibility to remove, edit, or reject:
+- Comments
+- Commits
+- Code
+- Wiki edits
+- Issues
+- Other contributions that are not aligned to this Code of Conduct
+
+<Note>
+Project maintainers who do not follow the Code of Conduct may be removed from the project team.
+</Note>
+
+## Scope
+
+This code of conduct applies both within project spaces and in public spaces when an individual is representing the project or its community.
+
+## Reporting issues
+
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by:
+- Opening an issue in the repository
+- Contacting one or more of the project maintainers directly
+
+## How to contribute
+
+<Steps>
+  <Step title="Fork the repository">
+    Create your own fork of the FizzBuzz Enterprise Edition repository.
+  </Step>
+
+  <Step title="Create a feature branch">
+    ```bash
+    git checkout -b feature/your-feature-name
+    ```
+  </Step>
+
+  <Step title="Make your changes">
+    Follow the project's coding standards and architecture patterns:
+    - Use appropriate design patterns
+    - Follow the existing package structure
+    - Add tests for new functionality
+    - Update documentation as needed
+  </Step>
+
+  <Step title="Run tests">
+    Ensure all tests pass before submitting:
+    
+    ```bash
+    mvn test
+    # or
+    gradle test
+    ```
+  </Step>
+
+  <Step title="Commit your changes">
+    Write clear, descriptive commit messages:
+    
+    ```bash
+    git commit -m "Add enterprise-grade feature description"
+    ```
+  </Step>
+
+  <Step title="Submit a pull request">
+    Push your changes and create a pull request with a detailed description of:
+    - What changes were made
+    - Why the changes were necessary
+    - Any relevant issue numbers
+  </Step>
+</Steps>
+
+## Development guidelines
+
+### Code quality
+
+- Maintain the enterprise-grade architecture
+- Use dependency injection via Spring Framework
+- Follow existing naming conventions
+- Add appropriate JavaDoc comments
+- Ensure code coverage remains high
+
+### Testing requirements
+
+- All new features must include tests
+- Tests should use JUnit 4
+- Verify Spring context integration
+- Ensure cross-platform compatibility
+
+### Documentation
+
+- Update relevant documentation pages
+- Add code examples where appropriate
+- Keep README.md current
+- Document configuration changes
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant](http://contributor-covenant.org), version 1.1.0, available at [http://contributor-covenant.org/version/1/1/0/](http://contributor-covenant.org/version/1/1/0/)

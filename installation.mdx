@@ -1,0 +1,459 @@
+---
+title: Installation
+description: Complete installation and build instructions for FizzBuzz Enterprise Edition
+---
+
+This guide covers installation and build configuration for FizzBuzz Enterprise Edition using both Maven and Gradle build systems.
+
+## System requirements
+
+<CardGroup cols={2}>
+  <Card title="Java" icon="coffee">
+    JDK 1.7 or higher required for compilation and runtime
+  </Card>
+  
+  <Card title="Build tools" icon="hammer">
+    Maven 2.3+ or Gradle for dependency management and builds
+  </Card>
+</CardGroup>
+
+### Verify Java installation
+
+Check your Java version:
+
+```bash
+java -version
+javac -version
+```
+
+You should see Java version 1.7 or higher for both commands.
+
+## Clone the repository
+
+First, clone the FizzBuzz Enterprise Edition repository:
+
+```bash
+git clone https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition.git
+cd FizzBuzzEnterpriseEdition
+```
+
+## Maven build
+
+### Maven configuration
+
+The project includes a comprehensive `pom.xml` with the following configuration:
+
+<CodeGroup>
+```xml pom.xml (dependencies)
+<dependencies>
+  <dependency>
+    <groupId>junit</groupId>
+    <artifactId>junit</artifactId>
+    <version>4.8.2</version>
+    <scope>test</scope>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-aop</artifactId>
+    <version>3.2.13.RELEASE</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-beans</artifactId>
+    <version>3.2.13.RELEASE</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context</artifactId>
+    <version>3.2.13.RELEASE</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-core</artifactId>
+    <version>3.2.13.RELEASE</version>
+  </dependency>
+  <dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-expression</artifactId>
+    <version>3.2.13.RELEASE</version>
+  </dependency>
+</dependencies>
+```
+
+```xml pom.xml (build configuration)
+<build>
+  <resources>
+    <resource>
+      <directory>resources/assets/configuration/spring/dependencyinjection/configuration</directory>
+      <filtering>true</filtering>
+    </resource>
+  </resources>
+  <plugins>
+    <plugin>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <version>2.3</version>
+      <configuration>
+        <source>1.7</source>
+        <target>1.7</target>
+      </configuration>
+    </plugin>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-jar-plugin</artifactId>
+      <version>2.3</version>
+      <configuration>
+        <archive>
+          <manifest>
+            <mainClass>com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl.Main</mainClass>
+          </manifest>
+        </archive>
+      </configuration>
+    </plugin>
+  </plugins>
+</build>
+```
+</CodeGroup>
+
+### Maven build commands
+
+<Steps>
+  <Step title="Clean previous builds">
+    Remove previous build artifacts:
+    
+    ```bash
+    mvn clean
+    ```
+  </Step>
+  
+  <Step title="Compile source code">
+    Compile without running tests:
+    
+    ```bash
+    mvn compile
+    ```
+  </Step>
+  
+  <Step title="Run tests">
+    Execute the JUnit test suite:
+    
+    ```bash
+    mvn test
+    ```
+  </Step>
+  
+  <Step title="Package as JAR">
+    Build and package the application:
+    
+    ```bash
+    mvn package
+    ```
+    
+    This creates `target/FizzBuzzEnterpriseEdition-1.0-SNAPSHOT.jar`
+  </Step>
+  
+  <Step title="Run the application">
+    Execute the packaged JAR:
+    
+    ```bash
+    java -jar target/FizzBuzzEnterpriseEdition-1.0-SNAPSHOT.jar
+    ```
+  </Step>
+</Steps>
+
+### Maven build lifecycle
+
+Common Maven lifecycle commands:
+
+```bash
+# Full clean build with tests
+mvn clean install
+
+# Skip tests during build
+mvn clean package -DskipTests
+
+# Run only tests
+mvn test
+
+# Generate code coverage report (Jacoco)
+mvn clean test jacoco:report
+```
+
+## Gradle build
+
+### Gradle configuration
+
+The project includes a `build.gradle` configuration:
+
+<CodeGroup>
+```gradle build.gradle (main configuration)
+apply plugin: 'java'
+apply plugin: 'application'
+
+repositories {
+    jcenter()
+}
+
+mainClassName = 'com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl.Main'
+```
+
+```gradle build.gradle (dependencies)
+dependencies {
+    compile 'org.springframework:spring-aop:3.2.13.RELEASE',
+            'org.springframework:spring-beans:3.2.13.RELEASE',
+            'org.springframework:spring-context:3.2.13.RELEASE',
+            'org.springframework:spring-core:3.2.13.RELEASE',
+            'org.springframework:spring-expression:3.2.13.RELEASE'
+
+    testCompile 'junit:junit:4.8.2'
+}
+```
+
+```gradle build.gradle (source sets)
+sourceSets {
+    main {
+        java {
+            srcDir 'src/main/java'
+        }
+        resources {
+            srcDir 'resources/assets/configuration/spring/dependencyinjection/configuration/'
+        }
+    }
+}
+```
+</CodeGroup>
+
+### Gradle build commands
+
+<Steps>
+  <Step title="Clean previous builds">
+    Remove previous build artifacts:
+    
+    ```bash
+    gradle clean
+    ```
+  </Step>
+  
+  <Step title="Build the project">
+    Compile and build:
+    
+    ```bash
+    gradle build
+    ```
+  </Step>
+  
+  <Step title="Run the application">
+    Execute directly with Gradle:
+    
+    ```bash
+    gradle run
+    ```
+  </Step>
+  
+  <Step title="Run tests">
+    Execute the test suite:
+    
+    ```bash
+    gradle test
+    ```
+  </Step>
+</Steps>
+
+### Gradle tasks
+
+View all available Gradle tasks:
+
+```bash
+gradle tasks
+```
+
+Common Gradle commands:
+
+```bash
+# Build without tests
+gradle build -x test
+
+# Continuous build (watches for changes)
+gradle build --continuous
+
+# Run with specific JVM arguments
+gradle run -Dfile.encoding=UTF-8
+```
+
+## Project structure
+
+The FizzBuzz Enterprise Edition follows a comprehensive package structure:
+
+```
+src/main/java/com/seriouscompany/business/java/fizzbuzz/packagenamingpackage/
+├── impl/
+│   ├── Main.java                              # Application entry point
+│   ├── Constants.java                         # Application constants
+│   ├── StandardFizzBuzz.java                  # Main FizzBuzz implementation
+│   ├── factories/                             # Factory pattern implementations
+│   ├── loop/                                  # Loop execution components
+│   ├── math/                                  # Mathematical operations
+│   ├── parameters/                            # Parameter objects
+│   ├── printers/                              # Output printing components
+│   ├── strategies/                            # Strategy pattern implementations
+│   ├── stringreturners/                       # String generation components
+│   └── visitors/                              # Visitor pattern implementations
+└── interfaces/
+    ├── FizzBuzz.java                          # Main FizzBuzz interface
+    ├── factories/                             # Factory interfaces
+    ├── loop/                                  # Loop component interfaces
+    ├── parameters/                            # Parameter interfaces
+    ├── printers/                              # Printer interfaces
+    ├── strategies/                            # Strategy interfaces
+    ├── stringreturners/                       # String returner interfaces
+    └── visitors/                              # Visitor interfaces
+```
+
+## Dependencies explained
+
+<AccordionGroup>
+  <Accordion title="Spring Framework (3.2.13.RELEASE)">
+    The Spring Framework provides dependency injection and inversion of control:
+    
+    - **spring-core**: Core Spring utilities and core container
+    - **spring-beans**: Bean factory and dependency injection
+    - **spring-context**: Application context and configuration
+    - **spring-aop**: Aspect-oriented programming support
+    - **spring-expression**: Spring Expression Language (SpEL)
+    
+    These enable the enterprise-grade architecture with loose coupling between components.
+  </Accordion>
+  
+  <Accordion title="JUnit (4.8.2)">
+    JUnit provides the testing framework for:
+    
+    - Unit tests for strategy implementations
+    - Integration tests for the full FizzBuzz flow
+    - Test coverage reporting with Jacoco
+    
+    Located in `src/test/java/`
+  </Accordion>
+</AccordionGroup>
+
+## Spring configuration
+
+The application uses Spring XML configuration located at:
+
+```
+resources/assets/configuration/spring/dependencyinjection/configuration/spring.xml
+```
+
+This configuration file defines:
+- Bean definitions for all components
+- Dependency injection wiring
+- Component scanning configuration
+
+The main class loads this configuration:
+
+```java
+final ApplicationContext context = 
+    new ClassPathXmlApplicationContext(Constants.SPRING_XML);
+final FizzBuzz myFizzBuzz = 
+    (FizzBuzz) context.getBean(Constants.STANDARD_FIZZ_BUZZ);
+```
+
+<Note>
+From `Main.java:20-21` in the source code.
+</Note>
+
+## Building for production
+
+For production deployments, consider:
+
+<Steps>
+  <Step title="Set production properties">
+    Configure production-specific settings in your build configuration
+  </Step>
+  
+  <Step title="Create executable JAR">
+    Build with all dependencies included:
+    
+    ```bash
+    mvn clean package
+    ```
+    
+    The resulting JAR includes the manifest with the main class defined:
+    ```
+    com.seriouscompany.business.java.fizzbuzz.packagenamingpackage.impl.Main
+    ```
+  </Step>
+  
+  <Step title="Verify the build">
+    Test the packaged application:
+    
+    ```bash
+    java -jar target/FizzBuzzEnterpriseEdition-1.0-SNAPSHOT.jar
+    ```
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Compilation errors with Java version">
+    The project requires Java 1.7+. If you have multiple Java versions:
+    
+    ```bash
+    # Check current version
+    java -version
+    
+    # Set JAVA_HOME (Linux/Mac)
+    export JAVA_HOME=/path/to/jdk1.7
+    
+    # Set JAVA_HOME (Windows)
+    set JAVA_HOME=C:\Path\To\jdk1.7
+    ```
+  </Accordion>
+  
+  <Accordion title="Spring XML not found at runtime">
+    Ensure the resources directory is properly included in your build. The Spring configuration must be in the classpath:
+    
+    **Maven**: Check `pom.xml` resources configuration  
+    **Gradle**: Check `build.gradle` sourceSets resources
+  </Accordion>
+  
+  <Accordion title="Dependency download failures">
+    If dependencies fail to download:
+    
+    **Maven**: Clear local repository and retry
+    ```bash
+    rm -rf ~/.m2/repository/org/springframework
+    mvn clean install
+    ```
+    
+    **Gradle**: Clear cache and retry
+    ```bash
+    gradle clean build --refresh-dependencies
+    ```
+  </Accordion>
+  
+  <Accordion title="Tests failing">
+    Run tests with verbose output:
+    
+    **Maven**:
+    ```bash
+    mvn test -X
+    ```
+    
+    **Gradle**:
+    ```bash
+    gradle test --info
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Run the quickstart" icon="rocket" href="/quickstart">
+    Get FizzBuzz running quickly with simple commands
+  </Card>
+  
+  <Card title="Explore the architecture" icon="sitemap">
+    Deep dive into the strategy patterns, factories, and dependency injection
+  </Card>
+</CardGroup>
