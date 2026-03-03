@@ -1,0 +1,68 @@
+{
+  "projectType": "general",
+  "projectName": "FizzBuzz Enterprise Edition",
+  "projectDescription": "A no-nonsense implementation of FizzBuzz made by serious businessmen for serious business purposes.",
+  "theme": "linden",
+  "primaryColor": "#003d7a",
+  "lightColor": "#0066cc",
+  "darkColor": "#002447",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Getting Started",
+        "pages": [
+          "introduction",
+          "quickstart",
+          "installation"
+        ]
+      },
+      {
+        "group": "Architecture",
+        "pages": [
+          "architecture/overview",
+          "architecture/design-patterns",
+          "architecture/dependency-injection"
+        ]
+      },
+      {
+        "group": "Core Components",
+        "pages": [
+          "components/fizzbuzz-interface",
+          "components/strategies",
+          "components/factories",
+          "components/loop-system",
+          "components/printers",
+          "components/visitors"
+        ]
+      },
+      {
+        "group": "Development",
+        "pages": [
+          "development/building",
+          "development/testing",
+          "development/contributing"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Enterprise-grade Factory Pattern implementation",
+    "Spring Framework dependency injection",
+    "Strategy Pattern for FizzBuzz logic",
+    "Visitor Pattern for output generation",
+    "Loop abstraction with initializers, conditions, and finalizers",
+    "Comprehensive separation of concerns"
+  ],
+  "publicApiSurface": [
+    "FizzBuzz.fizzBuzz(int)",
+    "StandardFizzBuzz",
+    "EnterpriseGradeFizzBuzzSolutionStrategy",
+    "FizzBuzzSolutionStrategyFactory",
+    "BuzzStrategy",
+    "FizzStrategy",
+    "NoFizzNoBuzzStrategy",
+    "SystemOutFizzBuzzOutputStrategy",
+    "LoopRunner",
+    "FizzBuzzOutputGenerationContextVisitor"
+  ]
+}
